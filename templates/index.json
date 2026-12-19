@@ -13,7 +13,7 @@
       "type": "re-hero-search",
       "blocks": {
         "tab_buy": {
-          "type": "_re-search-tab",
+          "type": "search_tab",
           "settings": {
             "label": "Buy",
             "listing_type": "Sale"
@@ -21,7 +21,7 @@
           "blocks": {}
         },
         "tab_rent": {
-          "type": "_re-search-tab",
+          "type": "search_tab",
           "settings": {
             "label": "Rent",
             "listing_type": "Rent"
@@ -29,7 +29,7 @@
           "blocks": {}
         },
         "stat_homes": {
-          "type": "_re-stat",
+          "type": "stat",
           "settings": {
             "value": 1200,
             "suffix": "+",
@@ -38,7 +38,7 @@
           "blocks": {}
         },
         "stat_rating": {
-          "type": "_re-stat",
+          "type": "stat",
           "settings": {
             "value": 4.9,
             "suffix": "★",
@@ -112,7 +112,9 @@
             "background": "accent-3",
             "shape": "arch",
             "shape_color": "accent-4",
-            "show_count": true
+            "show_count": true,
+            "demo_image": "villa",
+            "image_style": "photo"
           },
           "blocks": {}
         },
@@ -124,7 +126,9 @@
             "background": "accent-1",
             "shape": "circle",
             "shape_color": "accent-4",
-            "show_count": true
+            "show_count": true,
+            "demo_image": "apartment",
+            "image_style": "photo"
           },
           "blocks": {}
         },
@@ -136,7 +140,9 @@
             "background": "accent-4",
             "shape": "blob",
             "shape_color": "accent-2",
-            "show_count": true
+            "show_count": true,
+            "demo_image": "plot",
+            "image_style": "photo"
           },
           "blocks": {}
         },
@@ -148,7 +154,9 @@
             "background": "accent-2",
             "shape": "quarter",
             "shape_color": "accent-3",
-            "show_count": true
+            "show_count": true,
+            "demo_image": "commercial",
+            "image_style": "photo"
           },
           "blocks": {}
         }
@@ -164,20 +172,6 @@
     "re_featured": {
       "type": "re-featured-tabs",
       "blocks": {
-        "tab_sale": {
-          "type": "_re-property-tab",
-          "settings": {
-            "label": "For sale"
-          },
-          "blocks": {}
-        },
-        "tab_rent": {
-          "type": "_re-property-tab",
-          "settings": {
-            "label": "For rent"
-          },
-          "blocks": {}
-        },
         "static-product-card": {
           "type": "_product-card",
           "name": "Property card",
@@ -225,11 +219,11 @@
           ]
         }
       },
-      "block_order": [
-        "tab_sale",
-        "tab_rent"
-      ],
-      "settings": {}
+      "block_order": [],
+      "settings": {
+        "tab_1_label": "For sale",
+        "tab_2_label": "For rent"
+      }
     },
     "re_about": {
       "type": "re-about-stats",
@@ -279,7 +273,8 @@
           "settings": {
             "name": "Downtown",
             "caption": "Walkable city living",
-            "background": "accent-3"
+            "background": "accent-3",
+            "demo_image": "downtown"
           },
           "blocks": {}
         },
@@ -288,7 +283,8 @@
           "settings": {
             "name": "Riverside",
             "caption": "Parks and waterfront",
-            "background": "accent-2"
+            "background": "accent-2",
+            "demo_image": "riverside"
           },
           "blocks": {}
         },
@@ -297,7 +293,8 @@
           "settings": {
             "name": "Old Town",
             "caption": "Character homes",
-            "background": "accent-1"
+            "background": "accent-1",
+            "demo_image": "oldtown"
           },
           "blocks": {}
         },
@@ -306,7 +303,8 @@
           "settings": {
             "name": "Hillcrest",
             "caption": "Family friendly",
-            "background": "accent-4"
+            "background": "accent-4",
+            "demo_image": "hillcrest"
           },
           "blocks": {}
         },
@@ -315,7 +313,8 @@
           "settings": {
             "name": "Harbour",
             "caption": "Sea views",
-            "background": "accent-3"
+            "background": "accent-3",
+            "demo_image": "harbour"
           },
           "blocks": {}
         }
@@ -391,7 +390,8 @@
           "settings": {
             "name": "Maya Patel",
             "role": "Senior advisor",
-            "color": "accent-1"
+            "color": "accent-1",
+            "demo_image": "1"
           },
           "blocks": {}
         },
@@ -400,7 +400,8 @@
           "settings": {
             "name": "Daniel Brooks",
             "role": "Rentals lead",
-            "color": "accent-3"
+            "color": "accent-3",
+            "demo_image": "2"
           },
           "blocks": {}
         },
@@ -409,7 +410,8 @@
           "settings": {
             "name": "Sofia Alvarez",
             "role": "Luxury homes",
-            "color": "accent-2"
+            "color": "accent-2",
+            "demo_image": "3"
           },
           "blocks": {}
         },
@@ -418,7 +420,8 @@
           "settings": {
             "name": "Arjun Mehta",
             "role": "Commercial",
-            "color": "accent-4"
+            "color": "accent-4",
+            "demo_image": "4"
           },
           "blocks": {}
         }

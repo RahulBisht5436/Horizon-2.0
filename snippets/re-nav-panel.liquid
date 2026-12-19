@@ -1,0 +1,149 @@
+{%- doc -%}
+  Nested panel for the 3-step navigation drawer.
+
+  @param {object} link - Parent menu link whose children fill this panel
+  @param {number} level - 2 or 3
+  @param {string} panel_id - Unique panel id
+  @param {string} parent_panel_id - Panel to return to
+  @param {string} [parent_title] - Title used in the back button label
+{%- enddoc -%}
+
+{%- liquid
+  assign back_label = 'real_estate.nav.back_to' | t: title: parent_title
+  assign view_all_label = 'real_estate.nav.view_all' | t: title: link.title
+  assign show_view_all = false
+  if link.url != blank and link.url != '#'
+    assign show_view_all = true
+  endif
+
+  assign has_groups = false
+  for child in link.links
+    if child.links != blank
+      assign has_groups = true
+      break
+    endif
+  endfor
+-%}
+
+<div
+  class="re-nav__panel re-nav__panel--nested"
+  id="{{ panel_id }}"
+  data-panel
+  data-level="{{ level }}"
+  data-parent-panel="{{ parent_panel_id }}"
+  hidden
+  inert
+>
+  <div class="re-nav__panel-header">
+    <button
+      type="button"
+      class="re-nav__icon-button re-nav__back"
+      data-re-nav-back
+      aria-label="{{ back_label | escape }}"
+    >
+      {% render 're-icon', name: 'chevron-left' %}
+    </button>
+
+    {%- if show_view_all -%}
+      <a
+        class="re-nav__panel-title"
+        href="{{ link.url }}"
+        data-re-nav-heading
+        tabindex="-1"
+      >
+        {{ link.title | escape }}
+      </a>
+    {%- else -%}
+      <p class="re-nav__panel-title" data-re-nav-heading tabindex="-1">
+        {{ link.title | escape }}
+      </p>
+    {%- endif -%}
+
+    <button
+      type="button"
+      class="re-nav__icon-button"
+      data-re-nav-close
+      aria-label="{{ 'actions.close' | t }}"
+    >
+      {% render 're-icon', name: 'close' %}
+    </button>
+  </div>
+
+  <div class="re-nav__panel-body">
+    {%- if link.links == blank -%}
+      <p class="re-nav__empty">{{ 'real_estate.nav.empty' | t }}</p>
+    {%- elsif has_groups -%}
+      {%- for child in link.links -%}
+        {%- if child.links != blank -%}
+          {%- assign child_panel_id = panel_id | append: '-' | append: child.handle -%}
+          <div class="re-nav__group">
+            {%- if level < 3 -%}
+              <button
+                type="button"
+                class="re-nav__group-title re-nav__group-title--button"
+                data-re-nav-open="{{ child_panel_id }}"
+                aria-expanded="false"
+                aria-controls="{{ child_panel_id }}"
+              >
+                <span>{{ child.title | escape }}</span>
+                {% render 're-icon', name: 'chevron-right' %}
+              </button>
+            {%- elsif child.url != blank and child.url != '#' -%}
+              <a class="re-nav__group-title" href="{{ child.url }}">{{ child.title | escape }}</a>
+            {%- else -%}
+              <p class="re-nav__group-title">{{ child.title | escape }}</p>
+            {%- endif -%}
+            <ul class="re-nav__sublist" role="list">
+              {%- for grandchild in child.links -%}
+                <li>
+                  <a
+                    class="re-nav__sublink"
+                    href="{{ grandchild.url }}"
+                    {% if grandchild.current %}
+                      aria-current="page"
+                    {% endif %}
+                  >
+                    {{ grandchild.title | escape }}
+                  </a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- else -%}
+          <a
+            class="re-nav__link re-nav__link--child"
+            href="{{ child.url }}"
+            {% if child.current %}
+              aria-current="page"
+            {% endif %}
+          >
+            <span>{{ child.title | escape }}</span>
+          </a>
+        {%- endif -%}
+      {%- endfor -%}
+    {%- else -%}
+      <ul class="re-nav__list" role="list">
+        {%- for child in link.links -%}
+          <li>
+            <a
+              class="re-nav__link re-nav__link--child"
+              href="{{ child.url }}"
+              {% if child.current %}
+                aria-current="page"
+              {% endif %}
+            >
+              <span>{{ child.title | escape }}</span>
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    {%- if show_view_all -%}
+      <a class="re-nav__view-all" href="{{ link.url }}">
+        {{ view_all_label }}
+        {% render 're-icon', name: 'arrow-right' %}
+      </a>
+    {%- endif -%}
+  </div>
+</div>

@@ -279,18 +279,46 @@
   inset: 2% auto auto 0;
 }
 
-.re-cutout__image {
+.re-cutout__frame {
   position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.re-cutout__image {
   width: 100%;
   height: 100%;
   object-fit: contain;
   object-position: bottom center;
 }
 
-.re-cutout__placeholder {
-  width: 80%;
-  height: 80%;
-  opacity: 0.6;
+/* Framed: a regular photo clipped to an arch, sitting slightly offset from the colour shape. */
+.re-cutout--style-framed .re-cutout__frame {
+  position: absolute;
+  inset: 0 12% 6% 2%;
+  width: auto;
+  height: auto;
+  overflow: hidden;
+  border-radius: 999px 999px var(--re-radius-lg) var(--re-radius-lg);
+  box-shadow: var(--re-shadow-lift);
+  background: rgb(var(--re-dark-rgb) / 0.06);
+}
+
+.re-cutout--style-framed .re-cutout__shape {
+  inset: 10% 0 0 14%;
+  width: 86%;
+  height: 90%;
+}
+
+.re-cutout--style-framed .re-cutout__image {
+  object-fit: cover;
+  object-position: center;
+}
+
+.re-cutout--style-framed.re-cutout--shape-circle .re-cutout__frame {
+  inset: 6% 10% auto 4%;
+  aspect-ratio: 1;
+  border-radius: 50%;
 }
 
 .re-cutout__sticker {
@@ -489,6 +517,61 @@
   }
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .re-scroller.is-scrollable .re-scroller__track {
+    cursor: grab;
+  }
+}
+
+.re-scroller__track.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  user-select: none;
+
+  a,
+  img {
+    pointer-events: none;
+  }
+}
+
+.re-scroller__footer {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+
+  .re-scroller__progress {
+    flex: 1;
+  }
+}
+
+.re-scroller__progress {
+  position: relative;
+  height: 3px;
+  border-radius: 3px;
+  background: rgb(var(--color-foreground-rgb) / 0.1);
+  overflow: hidden;
+}
+
+.re-scroller:not(.is-scrollable) .re-scroller__progress {
+  visibility: hidden;
+}
+
+.re-scroller__progress-bar {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: calc(var(--re-progress-size, 1) * 100%);
+  border-radius: inherit;
+  background: var(--re-dark);
+  transform: translateX(calc(var(--re-progress-offset, 0) / var(--re-progress-size, 1) * 100%));
+  transition: transform 0.15s linear;
+}
+
+[dir='rtl'] .re-scroller__progress-bar {
+  transform: translateX(calc(var(--re-progress-offset, 0) / var(--re-progress-size, 1) * -100%));
+}
+
 .re-scroller__controls {
   display: flex;
   justify-content: flex-end;
@@ -507,11 +590,21 @@
   color: inherit;
   cursor: pointer;
   transition:
-    background-color 0.2s ease,
-    opacity 0.2s ease;
+    background-color 0.3s var(--re-ease-out),
+    color 0.3s var(--re-ease-out),
+    border-color 0.3s var(--re-ease-out),
+    transform 0.3s var(--re-ease-out),
+    opacity 0.3s var(--re-ease-out);
 
   &:hover:not(:disabled) {
-    background: rgb(var(--color-foreground-rgb) / 0.06);
+    background: var(--re-dark);
+    border-color: var(--re-dark);
+    color: #fff;
+    transform: scale(1.06);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.96);
   }
 
   &:disabled {
@@ -537,18 +630,115 @@
 
 /* ---------- Scroll reveal (opt-in via html.re-js-reveal) ---------- */
 
-@media (prefers-reduced-motion: no-preference) {
-  .re-js-reveal [data-re-reveal] {
+/*
+ * Keyframe animations with `backwards` fill: once finished, elements fall back to their normal
+ * styles, so hover transforms/transitions on the same elements keep working without delay.
+ */
+@keyframes re-rise {
+  from {
     opacity: 0;
-    transform: translateY(28px);
-    transition:
-      opacity 0.7s var(--re-ease-out),
-      transform 0.7s var(--re-ease-out);
-    transition-delay: var(--re-reveal-delay, 0ms);
+    transform: translate3d(0, 40px, 0);
+  }
+}
+
+@keyframes re-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes re-settle {
+  from {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes re-float {
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 
-  .re-js-reveal [data-re-reveal].is-revealed {
-    opacity: 1;
-    transform: none;
+  .re-js-reveal [data-re-reveal]:not([data-re-reveal='stagger'], .is-revealed),
+  .re-js-reveal [data-re-reveal='stagger']:not(.is-revealed) > * {
+    opacity: 0;
   }
+
+  .re-js-reveal [data-re-reveal]:not([data-re-reveal='stagger']).is-revealed {
+    animation: re-rise 1s var(--re-ease-out) backwards;
+  }
+
+  .re-js-reveal [data-re-reveal='stagger'].is-revealed > * {
+    animation: re-rise 0.9s var(--re-ease-out) backwards;
+    animation-delay: calc(var(--re-i, 0) * 90ms);
+  }
+
+  /* Photos settle into their frames as they reveal. */
+  .re-js-reveal .is-revealed :is(.re-about__image, .re-cutout__frame, .re-bento-card__media, .re-area-card__media) img {
+    animation: re-settle 1.6s var(--re-ease-out) backwards;
+    animation-delay: calc(var(--re-i, 0) * 90ms + 100ms);
+  }
+
+  /* Hero: plays on load (no observer) so the first screen animates immediately. */
+  .re-hero__content > * {
+    animation: re-rise 1s var(--re-ease-out) backwards;
+  }
+
+  .re-hero__content > :nth-child(2) {
+    animation-delay: 80ms;
+  }
+
+  .re-hero__content > :nth-child(3) {
+    animation-delay: 160ms;
+  }
+
+  .re-hero__content > :nth-child(4) {
+    animation-delay: 240ms;
+  }
+
+  .re-hero__content > :nth-child(n + 5) {
+    animation-delay: 320ms;
+  }
+
+  /* LCP image: transform only (no opacity) so it still counts as painted immediately. */
+  .re-hero__media .re-cutout__image {
+    animation: re-settle 1.8s var(--re-ease-out) backwards;
+  }
+
+  .re-hero__media .re-cutout__sticker,
+  .re-hero__sticker-secondary {
+    animation:
+      re-fade 0.8s 0.6s var(--re-ease-out) backwards,
+      re-float 6s 1.4s ease-in-out infinite;
+  }
+
+  /* Tab panels fade up when switched. */
+  [role='tabpanel']:not([hidden]) {
+    animation: re-rise 0.6s var(--re-ease-out) backwards;
+  }
+}
+
+/* Smooth, consistent hover motion for interactive media. */
+.re-area-card__media,
+.re-agent__media,
+.re-bento-card__media {
+  overflow: hidden;
+}
+
+.re-agent__media,
+.re-area-card__media {
+  transition:
+    transform 0.6s var(--re-ease-out),
+    box-shadow 0.6s var(--re-ease-out);
+}
+
+.re-area-card:has(.re-area-card__link:hover) .re-area-card__media,
+.re-agent:hover .re-agent__media {
+  transform: translateY(-6px);
+  box-shadow: var(--re-shadow-lift);
 }

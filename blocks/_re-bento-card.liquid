@@ -26,11 +26,13 @@
 -%}
 
 <div
-  class="re-bento-card re-bento-card--{{ block.settings.size }}"
+  class="re-bento-card re-bento-card--{{ block.settings.size }} re-bento-card--{{ block.settings.image_style }}"
   style="--re-card-bg: var(--re-{{ block.settings.background }});"
   {{ block.shopify_attributes }}
 >
-  {% render 're-shape', shape: block.settings.shape, color: block.settings.shape_color, class: 're-bento-card__shape' %}
+  {%- if block.settings.image_style == 'cutout' -%}
+    {% render 're-shape', shape: block.settings.shape, color: block.settings.shape_color, class: 're-bento-card__shape' %}
+  {%- endif -%}
 
   <div class="re-bento-card__content">
     {%- if title != blank -%}
@@ -65,15 +67,25 @@
   {%- endif -%}
 
   <div class="re-bento-card__media">
-    {%- if image != blank -%}
-      {{
-        image
-        | image_url: width: 1200
-        | image_tag: widths: '300, 450, 600, 800, 1000, 1200', sizes: image_sizes, loading: 'lazy', alt: '', class: 're-bento-card__image'
-      }}
-    {%- else -%}
-      {{ 'image' | placeholder_svg_tag: 're-bento-card__image re-bento-card__placeholder' }}
-    {%- endif -%}
+    {%- liquid
+      assign fallback = blank
+      assign fallback_ratio = 'landscape'
+      unless block.settings.demo_image == 'none'
+        assign fallback = 're-' | append: block.settings.demo_image | append: '.jpg'
+        if block.settings.demo_image == 'apartment'
+          assign fallback_ratio = 'wide'
+        endif
+      endunless
+    -%}
+    {% render 're-image',
+      image: image,
+      fallback: fallback,
+      fallback_ratio: fallback_ratio,
+      widths: '300, 450, 600, 800, 1000, 1200',
+      sizes: image_sizes,
+      decorative: true,
+      class: 're-bento-card__image'
+    %}
   </div>
 </div>
 
@@ -114,8 +126,32 @@
     {
       "type": "image_picker",
       "id": "image",
-      "label": "Cut-out image",
-      "info": "Transparent PNG or WebP. Defaults to the collection image."
+      "label": "Image",
+      "info": "Defaults to the collection image."
+    },
+    {
+      "type": "select",
+      "id": "image_style",
+      "label": "Image style",
+      "options": [
+        { "value": "photo", "label": "Full-bleed photo" },
+        { "value": "cutout", "label": "Cut-out (transparent PNG)" }
+      ],
+      "default": "photo"
+    },
+    {
+      "type": "select",
+      "id": "demo_image",
+      "label": "Demo image",
+      "info": "Shown until you add your own image.",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "villa", "label": "Villa" },
+        { "value": "apartment", "label": "Apartment" },
+        { "value": "plot", "label": "Plot" },
+        { "value": "commercial", "label": "Commercial" }
+      ],
+      "default": "none"
     },
     {
       "type": "select",

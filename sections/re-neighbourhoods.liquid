@@ -40,9 +40,19 @@
     <div
       class="re-scroller__track re-areas__track"
       ref="track"
-      data-re-reveal
+      data-re-reveal="stagger"
     >
       {%- content_for 'blocks' -%}
+    </div>
+
+    <div
+      class="re-scroller__progress"
+      aria-hidden="true"
+    >
+      <span
+        class="re-scroller__progress-bar"
+        ref="progress"
+      ></span>
     </div>
   </re-scroller-component>
 {%- endcapture -%}
@@ -151,7 +161,10 @@
   ],
   "max_blocks": 12,
   "disabled_on": {
-    "groups": ["header", "footer"]
+    "groups": [
+      "header",
+      "footer"
+    ]
   },
   "settings": [
     {
@@ -213,13 +226,59 @@
       "name": "Neighbourhoods",
       "category": "Real estate",
       "blocks": {
-        "area_1": { "type": "_re-area-card", "settings": { "name": "Downtown", "caption": "Walkable city living", "background": "accent-3" } },
-        "area_2": { "type": "_re-area-card", "settings": { "name": "Riverside", "caption": "Parks and waterfront", "background": "accent-2" } },
-        "area_3": { "type": "_re-area-card", "settings": { "name": "Old Town", "caption": "Character homes", "background": "accent-1" } },
-        "area_4": { "type": "_re-area-card", "settings": { "name": "Hillcrest", "caption": "Family friendly", "background": "accent-4" } },
-        "area_5": { "type": "_re-area-card", "settings": { "name": "Harbour", "caption": "Sea views", "background": "accent-3" } }
+        "area_1": {
+          "type": "_re-area-card",
+          "settings": {
+            "name": "Downtown",
+            "caption": "Walkable city living",
+            "background": "accent-3",
+            "demo_image": "downtown"
+          }
+        },
+        "area_2": {
+          "type": "_re-area-card",
+          "settings": {
+            "name": "Riverside",
+            "caption": "Parks and waterfront",
+            "background": "accent-2",
+            "demo_image": "riverside"
+          }
+        },
+        "area_3": {
+          "type": "_re-area-card",
+          "settings": {
+            "name": "Old Town",
+            "caption": "Character homes",
+            "background": "accent-1",
+            "demo_image": "oldtown"
+          }
+        },
+        "area_4": {
+          "type": "_re-area-card",
+          "settings": {
+            "name": "Hillcrest",
+            "caption": "Family friendly",
+            "background": "accent-4",
+            "demo_image": "hillcrest"
+          }
+        },
+        "area_5": {
+          "type": "_re-area-card",
+          "settings": {
+            "name": "Harbour",
+            "caption": "Sea views",
+            "background": "accent-3",
+            "demo_image": "harbour"
+          }
+        }
       },
-      "block_order": ["area_1", "area_2", "area_3", "area_4", "area_5"]
+      "block_order": [
+        "area_1",
+        "area_2",
+        "area_3",
+        "area_4",
+        "area_5"
+      ]
     }
   ]
 }

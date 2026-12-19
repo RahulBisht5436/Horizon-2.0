@@ -52,12 +52,12 @@
             "text_LWt8Pz": {
               "type": "text",
               "settings": {
-                "text": "<h2>New listings, first</h2>",
+                "text": "<h2>Find your next home</h2>",
                 "width": "100%",
                 "max_width": "normal",
                 "alignment": "left",
-                "type_preset": "h4",
-                "font": "var(--font-body--family)",
+                "type_preset": "h3",
+                "font": "var(--font-heading--family)",
                 "font_size": "1rem",
                 "line_height": "normal",
                 "letter_spacing": "normal",
@@ -76,7 +76,7 @@
             "text_f9CFLH": {
               "type": "text",
               "settings": {
-                "text": "<p>Get fresh properties, price drops and market insights in your inbox.</p>",
+                "text": "<p>New listings, first. Get fresh properties, price drops and market insights in your inbox.</p>",
                 "width": "100%",
                 "max_width": "normal",
                 "alignment": "left",
@@ -128,19 +128,76 @@
             "padding-inline-end": 0
           },
           "blocks": {}
+        },
+        "menu_buy": {
+          "type": "menu",
+          "settings": {
+            "menu": "main-menu",
+            "heading": "Buy",
+            "menu_spacing": 10,
+            "show_as_accordion": true,
+            "accordion_icon": "caret",
+            "accordion_dividers": true,
+            "heading_preset": "h6",
+            "link_preset": "paragraph"
+          },
+          "blocks": {}
+        },
+        "menu_company": {
+          "type": "menu",
+          "settings": {
+            "menu": "footer",
+            "heading": "Company",
+            "menu_spacing": 10,
+            "show_as_accordion": true,
+            "accordion_icon": "caret",
+            "accordion_dividers": true,
+            "heading_preset": "h6",
+            "link_preset": "paragraph"
+          },
+          "blocks": {}
+        },
+        "office_visit": {
+          "type": "re-office",
+          "settings": {
+            "heading": "Visit",
+            "address": "12 Harbour Street\nSuite 400",
+            "hours": "Mon–Sat, 9:00–18:00"
+          },
+          "blocks": {}
+        },
+        "wordmark": {
+          "type": "re-footer-wordmark",
+          "settings": {
+            "text": "",
+            "use_logo": false,
+            "size": 140
+          },
+          "blocks": {}
+        },
+        "back_to_top": {
+          "type": "re-back-to-top",
+          "settings": {},
+          "blocks": {}
         }
       },
       "block_order": [
         "group_H6VpwJ",
-        "email_signup_crihX7"
+        "email_signup_crihX7",
+        "menu_buy",
+        "menu_company",
+        "office_visit",
+        "wordmark",
+        "back_to_top"
       ],
       "name": "t:names.footer",
       "settings": {
         "section_width": "page-width",
-        "gap": 20,
-        "background_color": "#1d2b3a",
-        "padding-block-start": 30,
-        "padding-block-end": 30
+        "gap": 28,
+        "background_color": "#FBF6EE",
+        "padding-block-start": 56,
+        "padding-block-end": 36,
+        "re_licence_text": ""
       }
     },
     "footer_utilities_jLGE8U": {
@@ -185,8 +242,8 @@
         "section_width": "page-width",
         "gap": 24,
         "divider_thickness": 1,
-        "divider_color": "#ffffff26",
-        "background_color": "#1d2b3a",
+        "divider_color": "#1d2b3a26",
+        "background_color": "#FBF6EE",
         "padding-block-start": 20,
         "padding-block-end": 48
       }

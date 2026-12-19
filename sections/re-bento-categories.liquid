@@ -11,7 +11,7 @@
 
     <div
       class="re-bento"
-      data-re-reveal
+      data-re-reveal="stagger"
     >
       {%- content_for 'blocks' -%}
     </div>
@@ -174,6 +174,48 @@
   .re-bento-card__placeholder {
     opacity: 0.35;
   }
+
+  /* Full-bleed photo cards */
+  .re-bento-card--photo {
+    justify-content: flex-end;
+    color: #fff;
+  }
+
+  .re-bento-card--photo .re-bento-card__media {
+    inset: 0;
+    z-index: 0;
+  }
+
+  .re-bento-card--photo .re-bento-card__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgb(var(--re-dark-rgb) / 0.78) 0%,
+      rgb(var(--re-dark-rgb) / 0.25) 45%,
+      rgb(var(--re-dark-rgb) / 0) 70%
+    );
+    transition: opacity 0.6s var(--re-ease-out);
+  }
+
+  .re-bento-card--photo .re-bento-card__image {
+    object-fit: cover;
+    object-position: center;
+    transition: transform 1.2s var(--re-ease-out);
+  }
+
+  .re-bento-card--photo:has(.re-bento-card__link:hover) .re-bento-card__image {
+    transform: scale(1.08);
+  }
+
+  .re-bento-card--photo .re-bento-card__content {
+    max-width: 90%;
+  }
+
+  .re-bento-card--photo .re-bento-card__title {
+    text-shadow: 0 1px 12px rgb(0 0 0 / 0.25);
+  }
 {% endstylesheet %}
 
 {% schema %}
@@ -186,7 +228,10 @@
   ],
   "max_blocks": 8,
   "disabled_on": {
-    "groups": ["header", "footer"]
+    "groups": [
+      "header",
+      "footer"
+    ]
   },
   "settings": [
     {
@@ -266,22 +311,63 @@
       "blocks": {
         "villas": {
           "type": "_re-bento-card",
-          "settings": { "title": "Villas", "size": "large", "background": "accent-3", "shape": "arch", "shape_color": "accent-4", "show_count": true }
+          "settings": {
+            "title": "Villas",
+            "size": "large",
+            "background": "accent-3",
+            "shape": "arch",
+            "shape_color": "accent-4",
+            "show_count": true,
+            "demo_image": "villa",
+            "image_style": "photo"
+          }
         },
         "apartments": {
           "type": "_re-bento-card",
-          "settings": { "title": "Apartments", "size": "wide", "background": "accent-1", "shape": "circle", "shape_color": "accent-4", "show_count": true }
+          "settings": {
+            "title": "Apartments",
+            "size": "wide",
+            "background": "accent-1",
+            "shape": "circle",
+            "shape_color": "accent-4",
+            "show_count": true,
+            "demo_image": "apartment",
+            "image_style": "photo"
+          }
         },
         "plots": {
           "type": "_re-bento-card",
-          "settings": { "title": "Plots", "size": "small", "background": "accent-4", "shape": "blob", "shape_color": "accent-2", "show_count": true }
+          "settings": {
+            "title": "Plots",
+            "size": "small",
+            "background": "accent-4",
+            "shape": "blob",
+            "shape_color": "accent-2",
+            "show_count": true,
+            "demo_image": "plot",
+            "image_style": "photo"
+          }
         },
         "commercial": {
           "type": "_re-bento-card",
-          "settings": { "title": "Commercial", "size": "small", "background": "accent-2", "shape": "quarter", "shape_color": "accent-3", "show_count": true }
+          "settings": {
+            "title": "Commercial",
+            "size": "small",
+            "background": "accent-2",
+            "shape": "quarter",
+            "shape_color": "accent-3",
+            "show_count": true,
+            "demo_image": "commercial",
+            "image_style": "photo"
+          }
         }
       },
-      "block_order": ["villas", "apartments", "plots", "commercial"]
+      "block_order": [
+        "villas",
+        "apartments",
+        "plots",
+        "commercial"
+      ]
     }
   ]
 }

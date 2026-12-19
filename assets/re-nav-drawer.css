@@ -1,0 +1,419 @@
+/* 3-step navigation drawer: primary panel, nested panel, blurred page. */
+
+.re-nav {
+  display: flex;
+  align-items: center;
+}
+
+/* The live overlay is portaled to body; hide any leftover copy inside the header. */
+re-nav-drawer .re-nav__layer {
+  display: none !important;
+}
+
+.re-nav__toggle,
+.re-nav__icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.re-nav__toggle .re-icon,
+.re-nav__icon-button .re-icon,
+.re-nav__link .re-icon,
+.re-nav__group-title .re-icon,
+.re-nav__utility .re-icon,
+.re-nav__view-all .re-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.re-nav__layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-temporary, 20);
+  pointer-events: none;
+}
+
+.re-nav.is-open .re-nav__layer,
+.re-nav__layer.is-open {
+  pointer-events: auto;
+}
+
+.re-nav__overlay {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  background: rgb(29 43 58 / var(--re-nav-overlay-alpha, 0.1));
+  -webkit-backdrop-filter: blur(var(--re-nav-blur, 4px));
+  backdrop-filter: blur(var(--re-nav-blur, 4px));
+  opacity: 0;
+  transition: opacity 0.28s var(--re-ease-out, ease);
+}
+
+.re-nav.is-open .re-nav__overlay,
+.re-nav__layer.is-open .re-nav__overlay {
+  opacity: 1;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .re-nav__overlay {
+    background: rgb(29 43 58 / 0.45);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .re-nav__overlay {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(29 43 58 / 0.45);
+  }
+}
+
+.re-nav__dialog {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.re-nav__panel {
+  pointer-events: auto;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(var(--re-nav-panel-width, 400px), calc(100vw - 48px));
+  background: var(--color-background, #fbf6ee);
+  color: var(--color-foreground, #1d2b3a);
+  box-shadow: 18px 0 40px rgb(29 43 58 / 0.08);
+  transform: translateX(-104%);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform 0.36s var(--re-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    opacity 0.28s var(--re-ease-out, ease),
+    background-color 0.28s ease,
+    visibility 0.36s;
+}
+
+[dir='rtl'] .re-nav__panel {
+  transform: translateX(104%);
+}
+
+.re-nav.is-open .re-nav__panel--root,
+.re-nav__layer.is-open .re-nav__panel--root,
+.re-nav__panel--nested.is-active {
+  transform: translateX(0);
+  opacity: 1;
+  visibility: visible;
+}
+
+.re-nav__panel--nested {
+  z-index: 2;
+}
+
+.re-nav__panel--root {
+  z-index: 1;
+}
+
+.re-nav__panel-header {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  min-height: 72px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgb(29 43 58 / 0.08);
+}
+
+.re-nav__panel--root .re-nav__panel-header {
+  grid-template-columns: 1fr 44px;
+}
+
+.re-nav__logo {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.re-nav__logo-image {
+  display: block;
+  width: auto;
+  height: 28px;
+}
+
+.re-nav__logo-text,
+.re-nav__panel-title {
+  margin: 0;
+  font-family: var(--font-heading--family);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: inherit;
+  text-decoration: none;
+  text-align: center;
+}
+
+.re-nav__panel--root .re-nav__logo-text {
+  font-size: 1.35rem;
+}
+
+.re-nav__panel-body {
+  flex: 1;
+  overflow: auto;
+  padding: 12px 0 24px;
+}
+
+.re-nav__list,
+.re-nav__sublist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.re-nav__item + .re-nav__item {
+  border-top: 1px solid rgb(29 43 58 / 0.08);
+}
+
+.re-nav__link,
+.re-nav__group-title,
+.re-nav__sublink,
+.re-nav__utility,
+.re-nav__view-all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 28px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.re-nav__link span,
+.re-nav__group-title span {
+  position: relative;
+}
+
+.re-nav__link span::after,
+.re-nav__sublink::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 0;
+  height: 1px;
+  background: currentColor;
+  transition: width 0.2s ease;
+}
+
+.re-nav__sublink {
+  position: relative;
+  justify-content: flex-start;
+  min-height: 40px;
+  padding-block: 8px;
+  color: rgb(29 43 58 / 0.78);
+}
+
+.re-nav__link .re-icon,
+.re-nav__group-title .re-icon {
+  opacity: 0.4;
+  transition: opacity 0.2s ease, transform 0.28s var(--re-ease-out, ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .re-nav__link:hover span::after,
+  .re-nav__sublink:hover::after {
+    width: 100%;
+  }
+
+  .re-nav__link:hover .re-icon,
+  .re-nav__group-title:hover .re-icon {
+    opacity: 1;
+  }
+}
+
+.re-nav__link:focus-visible,
+.re-nav__group-title:focus-visible,
+.re-nav__sublink:focus-visible,
+.re-nav__icon-button:focus-visible,
+.re-nav__toggle:focus-visible,
+.re-nav__utility:focus-visible,
+.re-nav__view-all:focus-visible,
+.re-nav__panel-title:focus-visible {
+  outline: 2px solid var(--re-dark, #1d2b3a);
+  outline-offset: -2px;
+}
+
+.re-nav__group {
+  padding-block: 8px 12px;
+}
+
+.re-nav__group + .re-nav__group,
+.re-nav__group + .re-nav__link,
+.re-nav__link--child + .re-nav__group {
+  border-top: 1px solid rgb(29 43 58 / 0.08);
+}
+
+.re-nav__group-title {
+  min-height: 40px;
+  font-weight: 700;
+}
+
+.re-nav__group-title--button {
+  font-weight: 700;
+}
+
+.re-nav__view-all {
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+.re-nav__utilities {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 0 20px;
+  border-top: 1px solid rgb(29 43 58 / 0.08);
+}
+
+.re-nav__utility {
+  justify-content: flex-start;
+  min-height: 44px;
+}
+
+.re-nav__empty {
+  margin: 24px 28px;
+  color: rgb(29 43 58 / 0.64);
+}
+
+.re-nav.is-open .re-nav__item,
+.re-nav__layer.is-open .re-nav__item {
+  animation: re-nav-item-in 0.4s var(--re-ease-out, ease) both;
+  animation-delay: calc(min(var(--re-nav-index, 0), 8) * 30ms + 80ms);
+}
+
+@keyframes re-nav-item-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Desktop: step 1 and step 2 sit side by side. */
+@media screen and (min-width: 1024px) {
+  .re-nav__panel--nested[data-level='2'] {
+    inset-inline-start: min(var(--re-nav-panel-width, 400px), calc(100vw - 48px));
+    transform: translateX(-24px);
+  }
+
+  .re-nav__panel--nested[data-level='3'] {
+    inset-inline-start: calc(min(var(--re-nav-panel-width, 400px), calc(100vw - 48px)) * 2);
+    transform: translateX(-24px);
+  }
+
+  [dir='rtl'] .re-nav__panel--nested[data-level='2'],
+  [dir='rtl'] .re-nav__panel--nested[data-level='3'] {
+    transform: translateX(24px);
+  }
+
+  .re-nav__panel--nested.is-active {
+    transform: translateX(0);
+  }
+
+  .re-nav.has-child-open .re-nav__panel--root,
+  .re-nav__layer.has-child-open .re-nav__panel--root {
+    background: #f3eee6;
+  }
+
+  .re-nav.has-child-open .re-nav__item:not(.is-active) .re-nav__link,
+  .re-nav__layer.has-child-open .re-nav__item:not(.is-active) .re-nav__link {
+    opacity: 0.55;
+  }
+
+  .re-nav__item.is-active .re-nav__link--parent {
+    width: calc(100% - 16px);
+    margin-inline: 8px 0;
+    padding-inline: 20px 16px;
+    border-radius: 999px 0 0 999px;
+    background: #fff;
+    opacity: 1;
+    transform: translateX(8px);
+  }
+
+  [dir='rtl'] .re-nav__item.is-active .re-nav__link--parent {
+    border-radius: 0 999px 999px 0;
+    transform: translateX(-8px);
+  }
+
+  .re-nav__item.is-active .re-nav__link--parent .re-icon {
+    opacity: 1;
+    transform: rotate(180deg);
+  }
+
+  .re-nav__back {
+    visibility: hidden;
+  }
+}
+
+/* Mobile / tablet: nested panels cover the previous step. */
+@media screen and (max-width: 1023px) {
+  .re-nav__panel--nested {
+    inset-inline-start: 0;
+    width: min(var(--re-nav-panel-width, 400px), calc(100vw - 48px));
+    transform: translateX(18%);
+  }
+
+  [dir='rtl'] .re-nav__panel--nested {
+    transform: translateX(-18%);
+  }
+
+  .re-nav.has-child-open .re-nav__panel--root,
+  .re-nav.has-grandchild-open .re-nav__panel--nested[data-level='2'],
+  .re-nav__layer.has-child-open .re-nav__panel--root,
+  .re-nav__layer.has-grandchild-open .re-nav__panel--nested[data-level='2'] {
+    transform: translateX(-12%);
+  }
+}
+
+html.re-nav-open,
+html.re-nav-open body {
+  overflow: hidden;
+}
+
+html.re-nav-open .re-float {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .re-nav__overlay,
+  .re-nav__panel,
+  .re-nav__link,
+  .re-nav__link .re-icon,
+  .re-nav__item {
+    transition: none !important;
+    animation: none !important;
+  }
+}

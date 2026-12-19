@@ -1,0 +1,192 @@
+{%- doc -%}
+  3-step navigation drawer: primary panel, nested panel, blurred page overlay.
+
+  @param {object} linklist - Menu to render
+  @param {object} section - Header section
+{%- enddoc -%}
+
+{%- liquid
+  assign panel_width = section.settings.re_panel_width | default: 400
+  assign overlay_blur = section.settings.re_overlay_blur | default: 4
+  assign overlay_opacity = section.settings.re_overlay_opacity | default: 10
+  assign menu = linklist
+  assign main_menu_label = 'real_estate.nav.main_menu' | t
+
+  capture tel
+    render 're-sanitize-phone', phone: settings.re_phone, keep_plus: true
+  endcapture
+  capture whatsapp
+    render 're-sanitize-phone', phone: settings.re_whatsapp
+  endcapture
+-%}
+
+{{ 're-nav-drawer.css' | asset_url | stylesheet_tag }}
+<script
+  src="{{ 're-nav-drawer.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+
+<re-nav-drawer
+  class="re-nav"
+  style="
+    --re-nav-panel-width: {{ panel_width }}px;
+    --re-nav-blur: {{ overlay_blur }}px;
+    --re-nav-overlay-alpha: {{ overlay_opacity | times: 0.01 }};
+  "
+>
+  <button
+    type="button"
+    class="re-nav__toggle header__icon header__icon--menu"
+    ref="toggle"
+    aria-expanded="false"
+    aria-controls="ReNavDialog"
+    aria-label="{{ 'accessibility.menu' | t }}"
+    on:click="/toggle"
+  >
+    {% render 're-icon', name: 'menu' %}
+  </button>
+
+  <div
+    class="re-nav__layer"
+    ref="layer"
+    hidden
+  >
+    <button
+      type="button"
+      class="re-nav__overlay"
+      ref="overlay"
+      aria-label="{{ 'real_estate.nav.close_menu' | t }}"
+      on:click="/close"
+    ></button>
+
+    <div
+      class="re-nav__dialog"
+      id="ReNavDialog"
+      ref="dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-label="{{ 'real_estate.nav.dialog_label' | t }}"
+    >
+      <div
+        class="re-nav__panel re-nav__panel--root"
+        id="ReNavPanel-root"
+        data-panel
+        data-level="1"
+      >
+        <div class="re-nav__panel-header">
+          <a class="re-nav__logo" href="{{ routes.root_url }}">
+            {%- if settings.logo != blank -%}
+              {{
+                settings.logo
+                | image_url: width: 240
+                | image_tag:
+                  class: 're-nav__logo-image',
+                  widths: '120, 180, 240',
+                  alt: shop.name
+              }}
+            {%- else -%}
+              <span class="re-nav__logo-text">{{ shop.name | escape }}</span>
+            {%- endif -%}
+          </a>
+          <button
+            type="button"
+            class="re-nav__icon-button"
+            ref="close"
+            data-re-nav-close
+            aria-label="{{ 'actions.close' | t }}"
+            on:click="/close"
+          >
+            {% render 're-icon', name: 'close' %}
+          </button>
+        </div>
+
+        <nav class="re-nav__panel-body" aria-label="{{ 'accessibility.header_navigation_label' | t }}">
+          {%- if menu == blank or menu.links.size == 0 -%}
+            <p class="re-nav__empty">{{ 'real_estate.nav.empty' | t }}</p>
+          {%- else -%}
+            <ul class="re-nav__list" role="list">
+              {%- for link in menu.links -%}
+                {%- assign panel_id = 'ReNavPanel-' | append: link.handle -%}
+                <li
+                  class="re-nav__item"
+                  style="--re-nav-index: {{ forloop.index0 }}"
+                >
+                  {%- if link.links != blank -%}
+                    <button
+                      type="button"
+                      class="re-nav__link re-nav__link--parent"
+                      data-re-nav-open="{{ panel_id }}"
+                      aria-expanded="false"
+                      aria-controls="{{ panel_id }}"
+                    >
+                      <span>{{ link.title | escape }}</span>
+                      {% render 're-icon', name: 'chevron-right' %}
+                    </button>
+                  {%- else -%}
+                    <a
+                      class="re-nav__link"
+                      href="{{ link.url }}"
+                      {% if link.current %}
+                        aria-current="page"
+                      {% endif %}
+                    >
+                      <span>{{ link.title | escape }}</span>
+                    </a>
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </nav>
+
+        <div class="re-nav__utilities">
+          {%- if tel != blank -%}
+            <a class="re-nav__utility" href="tel:{{ tel }}">
+              {% render 're-icon', name: 'phone' %}
+              <span>{{ 'real_estate.contact.call' | t }}</span>
+            </a>
+          {%- endif -%}
+          {%- if whatsapp != blank -%}
+            <a
+              class="re-nav__utility"
+              href="https://wa.me/{{ whatsapp }}"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {% render 're-icon', name: 'whatsapp' %}
+              <span>{{ 'real_estate.contact.whatsapp' | t }}</span>
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+
+      {%- if menu != blank -%}
+        {%- for link in menu.links -%}
+          {%- if link.links != blank -%}
+            {%- assign panel_id = 'ReNavPanel-' | append: link.handle -%}
+            {% render 're-nav-panel',
+              link: link,
+              level: 2,
+              panel_id: panel_id,
+              parent_panel_id: 'ReNavPanel-root',
+              parent_title: main_menu_label
+            %}
+            {%- for child in link.links -%}
+              {%- if child.links != blank -%}
+                {%- assign child_panel_id = panel_id | append: '-' | append: child.handle -%}
+                {% render 're-nav-panel',
+                  link: child,
+                  level: 3,
+                  panel_id: child_panel_id,
+                  parent_panel_id: panel_id,
+                  parent_title: link.title
+                %}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+  </div>
+</re-nav-drawer>

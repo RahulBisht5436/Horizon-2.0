@@ -49,6 +49,8 @@
     <div class="re-cta__media">
       {% render 're-cutout-media',
         image: section.settings.image,
+        image_style: section.settings.image_style,
+        fallback: 're-cta.jpg',
         shape: 'arch',
         shape_color: 'rgb(255 255 255 / 0.55)',
         accent_shape: 'burst',
@@ -117,7 +119,9 @@
 {
   "name": "Call to action band",
   "disabled_on": {
-    "groups": ["header"]
+    "groups": [
+      "header"
+    ]
   },
   "settings": [
     {
@@ -177,6 +181,22 @@
       "info": "A cut-out image with a transparent background looks best."
     },
     {
+      "type": "select",
+      "id": "image_style",
+      "label": "Image style",
+      "options": [
+        {
+          "value": "framed",
+          "label": "Framed photo"
+        },
+        {
+          "value": "cutout",
+          "label": "Cut-out (transparent PNG)"
+        }
+      ],
+      "default": "framed"
+    },
+    {
       "type": "text",
       "id": "sticker_text",
       "label": "Sticker text",
@@ -187,10 +207,22 @@
       "id": "card_color",
       "label": "Card color",
       "options": [
-        { "value": "accent-1", "label": "Accent 1 (warm)" },
-        { "value": "accent-2", "label": "Accent 2 (calm)" },
-        { "value": "accent-3", "label": "Accent 3 (sky)" },
-        { "value": "accent-4", "label": "Accent 4 (sun)" }
+        {
+          "value": "accent-1",
+          "label": "Accent 1 (warm)"
+        },
+        {
+          "value": "accent-2",
+          "label": "Accent 2 (calm)"
+        },
+        {
+          "value": "accent-3",
+          "label": "Accent 3 (sky)"
+        },
+        {
+          "value": "accent-4",
+          "label": "Accent 4 (sun)"
+        }
       ],
       "default": "accent-1"
     },

@@ -9,6 +9,7 @@
 const ROOT_CLASS = 're-js-reveal';
 const REVEALED_CLASS = 'is-revealed';
 const COUNT_DURATION = 1400;
+const MAX_STAGGER_STEPS = 6;
 
 const root = document.documentElement;
 window.__reRevealReady = true;
@@ -58,9 +59,20 @@ const observer = new IntersectionObserver(
  * @param {ParentNode} scope
  */
 function observeWithin(scope) {
-  scope.querySelectorAll(`[data-re-reveal]:not(.${REVEALED_CLASS})`).forEach((element) => observer.observe(element));
+  scope.querySelectorAll(`[data-re-reveal]:not(.${REVEALED_CLASS})`).forEach((element) => {
+    if (element instanceof HTMLElement && element.dataset.reReveal === 'stagger') {
+      Array.from(element.children).forEach((child, index) => {
+        if (child instanceof HTMLElement) child.style.setProperty('--re-i', String(Math.min(index, MAX_STAGGER_STEPS)));
+      });
+    }
+    observer.observe(element);
+  });
 }
 
 if (root.classList.contains(ROOT_CLASS)) {
   observeWithin(document);
+
+  document.addEventListener('shopify:section:load', (event) => {
+    if (event.target instanceof HTMLElement) observeWithin(event.target);
+  });
 }

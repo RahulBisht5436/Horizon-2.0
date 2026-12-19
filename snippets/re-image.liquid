@@ -1,0 +1,123 @@
+{%- doc -%}
+  Responsive image with a bundled demo fallback. Renders the merchant image when set, otherwise a
+  theme asset (served resized through the Shopify CDN), otherwise a placeholder illustration.
+
+  @param {image} [image] - Merchant-selected image
+  @param {string} [fallback] - Asset filename used when `image` is blank, e.g. 're-hero.jpg'
+  @param {string} [fallback_ratio] - 'portrait' (3:4) | 'landscape' (4:3) | 'wide' (16:9) | 'square'. Default: 'portrait'
+  @param {string} [widths] - Comma-separated srcset widths. Default: '400, 600, 800, 1000, 1200'
+  @param {string} [sizes] - `sizes` attribute. Default: '100vw'
+  @param {boolean} [eager] - Load eagerly with high fetch priority (LCP image)
+  @param {string} [alt] - Alt text. Defaults to the image alt, or empty for demo images
+  @param {boolean} [decorative] - Force an empty alt (image is described by nearby text)
+  @param {string} [class] - Classes for the img element
+  @param {string} [placeholder] - placeholder_svg_tag name. Default: 'image'
+
+  @example
+  {% render 're-image', image: section.settings.image, fallback: 're-hero.jpg', sizes: '50vw', eager: true %}
+{%- enddoc -%}
+
+{%- liquid
+  assign img_widths = widths | default: '400, 600, 800, 1000, 1200'
+  assign img_sizes = sizes | default: '100vw'
+  assign img_loading = 'lazy'
+  assign img_priority = 'auto'
+  if eager
+    assign img_loading = 'eager'
+    assign img_priority = 'high'
+  endif
+-%}
+
+{%- if image != blank -%}
+  {%- if decorative -%}
+    {{
+      image
+      | image_url: width: 1600
+      | image_tag:
+        widths: img_widths,
+        sizes: img_sizes,
+        loading: img_loading,
+        fetchpriority: img_priority,
+        alt: '',
+        class: class
+    }}
+  {%- elsif alt != blank -%}
+    {{
+      image
+      | image_url: width: 1600
+      | image_tag:
+        widths: img_widths,
+        sizes: img_sizes,
+        loading: img_loading,
+        fetchpriority: img_priority,
+        alt: alt,
+        class: class
+    }}
+  {%- else -%}
+    {{
+      image
+      | image_url: width: 1600
+      | image_tag:
+        widths: img_widths,
+        sizes: img_sizes,
+        loading: img_loading,
+        fetchpriority: img_priority,
+        class: class
+    }}
+  {%- endif -%}
+{%- elsif fallback != blank -%}
+  {%- liquid
+    case fallback_ratio
+      when 'landscape'
+        assign img_width = 1152
+        assign img_height = 864
+      when 'wide'
+        assign img_width = 1280
+        assign img_height = 720
+      when 'square'
+        assign img_width = 1024
+        assign img_height = 1024
+      else
+        assign img_width = 864
+        assign img_height = 1152
+    endcase
+
+    assign width_list = img_widths | split: ','
+    assign srcset = ''
+    for raw_width in width_list
+      assign src_width = raw_width | strip | plus: 0
+      if src_width > img_width
+        continue
+      endif
+      assign size = src_width | append: 'x'
+      assign candidate = fallback | asset_img_url: size | append: ' ' | append: src_width | append: 'w'
+      if srcset != ''
+        assign srcset = srcset | append: ', '
+      endif
+      assign srcset = srcset | append: candidate
+    endfor
+    assign full_size = img_width | append: 'x'
+    assign candidate = fallback | asset_img_url: full_size | append: ' ' | append: img_width | append: 'w'
+    unless srcset contains candidate
+      if srcset != ''
+        assign srcset = srcset | append: ', '
+      endif
+      assign srcset = srcset | append: candidate
+    endunless
+  -%}
+  <img
+    src="{{ fallback | asset_img_url: '1000x' }}"
+    srcset="{{ srcset }}"
+    sizes="{{ img_sizes }}"
+    width="{{ img_width }}"
+    height="{{ img_height }}"
+    alt="{{ alt | escape }}"
+    loading="{{ img_loading }}"
+    fetchpriority="{{ img_priority }}"
+    decoding="async"
+    class="{{ class }}"
+  >
+{%- else -%}
+  {%- assign placeholder_name = placeholder | default: 'image' -%}
+  {{ placeholder_name | placeholder_svg_tag: class }}
+{%- endif -%}

@@ -22,15 +22,20 @@
   {{ block.shopify_attributes }}
 >
   <div class="re-area-card__media">
-    {%- if image != blank -%}
-      {{
-        image
-        | image_url: width: 800
-        | image_tag: widths: '300, 450, 600, 800', sizes: '(min-width: 990px) 22vw, 70vw', loading: 'lazy', alt: '', class: 're-area-card__image'
-      }}
-    {%- else -%}
-      {{ 'image' | placeholder_svg_tag: 're-area-card__image re-area-card__placeholder' }}
-    {%- endif -%}
+    {%- liquid
+      assign fallback = blank
+      unless block.settings.demo_image == 'none'
+        assign fallback = 're-area-' | append: block.settings.demo_image | append: '.jpg'
+      endunless
+    -%}
+    {% render 're-image',
+      image: image,
+      fallback: fallback,
+      widths: '300, 450, 600, 800',
+      sizes: '(min-width: 990px) 22vw, (min-width: 750px) 30vw, 62vw',
+      decorative: true,
+      class: 're-area-card__image'
+    %}
   </div>
 
   <div class="re-area-card__body">
@@ -81,6 +86,21 @@
       "type": "image_picker",
       "id": "image",
       "label": "Image"
+    },
+    {
+      "type": "select",
+      "id": "demo_image",
+      "label": "Demo image",
+      "info": "Shown until you add your own image.",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "downtown", "label": "City street" },
+        { "value": "riverside", "label": "Riverside" },
+        { "value": "oldtown", "label": "Old town" },
+        { "value": "hillcrest", "label": "Hillside suburb" },
+        { "value": "harbour", "label": "Harbour" }
+      ],
+      "default": "none"
     },
     {
       "type": "url",

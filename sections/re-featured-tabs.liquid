@@ -5,11 +5,27 @@
 ></script>
 
 {%- liquid
-  assign tab_blocks = section.blocks | where: 'type', '_re-property-tab'
+  # Tabs are section settings: a section cannot read the settings of its theme blocks.
+  assign max_tabs = 3
+  assign tab_count = 0
+  assign first_tab = 0
+  for i in (1..max_tabs)
+    assign label_key = 'tab_' | append: i | append: '_label'
+    if section.settings[label_key] != blank
+      assign tab_count = tab_count | plus: 1
+      if first_tab == 0
+        assign first_tab = i
+      endif
+    endif
+  endfor
+  if first_tab == 0
+    assign first_tab = 1
+  endif
+
   assign per_tab = section.settings.products_per_tab
   assign use_tabs = false
   assign wrapper_tag = 'div'
-  if tab_blocks.size > 1
+  if tab_count > 1
     assign use_tabs = true
     assign wrapper_tag = 're-tabs-component'
   endif
@@ -44,50 +60,70 @@
         role="tablist"
         aria-label="{{ tablist_label }}"
       >
-        {%- for tab in tab_blocks -%}
+        {%- for i in (1..max_tabs) -%}
+          {%- liquid
+            assign label_key = 'tab_' | append: i | append: '_label'
+            assign tab_label = section.settings[label_key]
+            if tab_label == blank
+              continue
+            endif
+          -%}
           <button
             type="button"
             class="re-featured__tab"
             role="tab"
-            id="ReTab-{{ section.id }}-{{ forloop.index }}"
-            aria-controls="ReTabPanel-{{ section.id }}-{{ forloop.index }}"
-            aria-selected="{{ forloop.first }}"
-            tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+            id="ReTab-{{ section.id }}-{{ i }}"
+            aria-controls="ReTabPanel-{{ section.id }}-{{ i }}"
+            aria-selected="{% if i == first_tab %}true{% else %}false{% endif %}"
+            tabindex="{% if i == first_tab %}0{% else %}-1{% endif %}"
             ref="tabs[]"
             on:click="/select"
             on:keydown="/onKeydown"
-            {{ tab.shopify_attributes }}
           >
-            {{- tab.settings.label | escape -}}
+            {{- tab_label | escape -}}
           </button>
         {%- endfor -%}
       </div>
     {%- endif -%}
   </div>
 
-  {%- for tab in tab_blocks -%}
-    {%- assign collection = tab.settings.collection -%}
+  {%- for i in (1..max_tabs) -%}
+    {%- liquid
+      assign label_key = 'tab_' | append: i | append: '_label'
+      if tab_count > 0 and section.settings[label_key] == blank
+        continue
+      endif
+      if tab_count == 0 and i != first_tab
+        continue
+      endif
+      assign collection_key = 'tab_' | append: i | append: '_collection'
+      assign collection = section.settings[collection_key]
+
+      assign demo_listing = 'sale'
+      assign tab_label_lower = section.settings[label_key] | downcase
+      if tab_label_lower contains 'rent' or tab_label_lower contains 'lease'
+        assign demo_listing = 'rent'
+      endif
+    -%}
     <div
       class="re-featured__panel"
       {% if use_tabs %}
         role="tabpanel"
-        id="ReTabPanel-{{ section.id }}-{{ forloop.index }}"
-        aria-labelledby="ReTab-{{ section.id }}-{{ forloop.index }}"
+        id="ReTabPanel-{{ section.id }}-{{ i }}"
+        aria-labelledby="ReTab-{{ section.id }}-{{ i }}"
         ref="panels[]"
-        {% unless forloop.first %}
+        {% unless i == first_tab %}
           hidden
         {% endunless %}
-      {% else %}
-        {{ tab.shopify_attributes }}
       {% endif %}
     >
       <re-scroller-component class="re-scroller">
         <div
           class="re-scroller__track re-featured__track"
           ref="track"
-          data-re-reveal
+          data-re-reveal="stagger"
         >
-          {%- for i in (1..per_tab) -%}
+          {%- for slot in (1..per_tab) -%}
             {%- liquid
               assign product = null
               if collection != blank
@@ -98,11 +134,25 @@
               endif
             -%}
             <div class="re-featured__item">
-              {% content_for 'block', type: '_product-card', id: 'static-product-card', closest.product: product %}
+              {%- if collection == blank -%}
+                {% render 're-demo-property-card', index: forloop.index0, listing: demo_listing %}
+              {%- else -%}
+                {% content_for 'block', type: '_product-card', id: 'static-product-card', closest.product: product %}
+              {%- endif -%}
             </div>
           {%- endfor -%}
         </div>
 
+        <div class="re-scroller__footer">
+        <div
+          class="re-scroller__progress"
+          aria-hidden="true"
+        >
+          <span
+            class="re-scroller__progress-bar"
+            ref="progress"
+          ></span>
+        </div>
         <div class="re-scroller__controls">
           <button
             type="button"
@@ -124,6 +174,7 @@
           >
             {% render 're-icon', name: 'chevron-right' %}
           </button>
+        </div>
         </div>
       </re-scroller-component>
 
@@ -224,6 +275,76 @@
     min-width: 0;
   }
 
+  .re-demo-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: 100%;
+    padding: 10px 10px 18px;
+    border-radius: 24px;
+    background: #fff;
+    color: var(--re-dark);
+    transition:
+      transform 0.5s var(--re-ease-out),
+      box-shadow 0.5s var(--re-ease-out);
+  }
+
+  .re-demo-card:has(.re-demo-card__link:hover) {
+    transform: translateY(-6px);
+    box-shadow: var(--re-shadow-lift);
+  }
+
+  .re-demo-card__media {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 18px;
+    background: rgb(var(--re-dark-rgb) / 0.06);
+  }
+
+  .re-demo-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.2s var(--re-ease-out);
+  }
+
+  .re-demo-card:has(.re-demo-card__link:hover) .re-demo-card__image {
+    transform: scale(1.07);
+  }
+
+  .re-demo-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-inline: 6px;
+  }
+
+  .re-demo-card__title {
+    margin: 0;
+  }
+
+  .re-demo-card__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .re-demo-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .re-demo-card__link:focus-visible {
+    outline: none;
+  }
+
+  .re-demo-card:has(.re-demo-card__link:focus-visible) {
+    outline: 2px solid var(--re-dark);
+    outline-offset: 3px;
+  }
+
   .re-featured__footer {
     display: flex;
     justify-content: center;
@@ -233,19 +354,16 @@
 {% schema %}
 {
   "name": "Featured properties",
-  "blocks": [
-    {
-      "type": "_re-property-tab"
-    }
-  ],
-  "max_blocks": 5,
   "disabled_on": {
-    "groups": ["header", "footer"]
+    "groups": [
+      "header",
+      "footer"
+    ]
   },
   "settings": [
     {
       "type": "paragraph",
-      "content": "Add one Property tab per collection. Customize the card under the Product card block."
+      "content": "Leave a tab label empty to hide that tab. Customize the card under the Property card block."
     },
     {
       "type": "text",
@@ -264,6 +382,42 @@
       "type": "image_picker",
       "id": "heading_image_1",
       "label": "Image for [img1]"
+    },
+    {
+      "type": "header",
+      "content": "Tabs"
+    },
+    {
+      "type": "text",
+      "id": "tab_1_label",
+      "label": "Tab 1 label",
+      "default": "For sale"
+    },
+    {
+      "type": "collection",
+      "id": "tab_1_collection",
+      "label": "Tab 1 collection"
+    },
+    {
+      "type": "text",
+      "id": "tab_2_label",
+      "label": "Tab 2 label",
+      "default": "For rent"
+    },
+    {
+      "type": "collection",
+      "id": "tab_2_collection",
+      "label": "Tab 2 collection"
+    },
+    {
+      "type": "text",
+      "id": "tab_3_label",
+      "label": "Tab 3 label"
+    },
+    {
+      "type": "collection",
+      "id": "tab_3_collection",
+      "label": "Tab 3 collection"
     },
     {
       "type": "range",
@@ -323,14 +477,6 @@
       "name": "Featured properties",
       "category": "Real estate",
       "blocks": {
-        "tab_sale": {
-          "type": "_re-property-tab",
-          "settings": { "label": "For sale" }
-        },
-        "tab_rent": {
-          "type": "_re-property-tab",
-          "settings": { "label": "For rent" }
-        },
         "static-product-card": {
           "type": "_product-card",
           "name": "Property card",
@@ -368,10 +514,13 @@
               }
             }
           },
-          "block_order": ["gallery", "title", "details"]
+          "block_order": [
+            "gallery",
+            "title",
+            "details"
+          ]
         }
-      },
-      "block_order": ["tab_sale", "tab_rent"]
+      }
     }
   ]
 }

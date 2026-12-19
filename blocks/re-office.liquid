@@ -1,0 +1,106 @@
+{%- liquid
+  assign heading = block.settings.heading | default: 'Visit'
+  assign address = block.settings.address
+  assign hours = block.settings.hours
+
+  capture tel
+    render 're-sanitize-phone', phone: settings.re_phone, keep_plus: true
+  endcapture
+  capture whatsapp
+    render 're-sanitize-phone', phone: settings.re_whatsapp
+  endcapture
+-%}
+
+<div class="re-office" {{ block.shopify_attributes }}>
+  {%- if heading != blank -%}
+    <p class="re-office__heading">{{ heading | escape }}</p>
+  {%- endif -%}
+
+  {%- if address != blank -%}
+    <p class="re-office__address">{{ address | escape | newline_to_br }}</p>
+  {%- endif -%}
+
+  {%- if hours != blank -%}
+    <p class="re-office__hours">{{ hours | escape | newline_to_br }}</p>
+  {%- endif -%}
+
+  <div class="re-office__actions">
+    {%- if tel != blank -%}
+      <a href="tel:{{ tel }}">{{ 'real_estate.contact.call' | t }}</a>
+    {%- endif -%}
+    {%- if whatsapp != blank -%}
+      <a href="https://wa.me/{{ whatsapp }}" target="_blank" rel="noopener noreferrer">
+        {{ 'real_estate.contact.whatsapp' | t }}
+      </a>
+    {%- endif -%}
+    {%- if settings.re_email != blank -%}
+      <a href="mailto:{{ settings.re_email | escape }}">{{ settings.re_email | escape }}</a>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .re-office {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .re-office__heading {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .re-office__address,
+  .re-office__hours {
+    margin: 0;
+    color: rgb(var(--color-foreground-rgb) / 0.72);
+  }
+
+  .re-office__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .re-office__actions a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .re-office__actions a:hover {
+    text-decoration: underline;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Office",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Visit"
+    },
+    {
+      "type": "textarea",
+      "id": "address",
+      "label": "Address",
+      "default": "12 Harbour Street\nSuite 400"
+    },
+    {
+      "type": "textarea",
+      "id": "hours",
+      "label": "Hours",
+      "default": "Mon–Sat, 9:00–18:00"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Office"
+    }
+  ]
+}
+{% endschema %}

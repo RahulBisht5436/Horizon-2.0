@@ -11,3 +11,9 @@ Every edit to a stock Horizon file is listed here so Horizon upgrades can be re-
 | `locales/en.default.json` | Adds the `real_estate` key | Storefront strings for new components |
 | `sections/footer-group.json` | Footer copy, dark background, floating contact section | Real estate footer |
 | `templates/index.json` | Replaced with the real estate home page | Stage 4 |
+| `sections/header.liquid` | 3-step nav setting, CTA, transparent defaults stay in header-group | Hehku-style header |
+| `blocks/_header-menu.liquid` | Renders `re-nav-drawer` unless menu style is Horizon; desktop parent links open step 2 | 3-step menu |
+| `sections/header-group.json` | Transparent header, centred logo, 3-step nav settings | Hehku-style header |
+| `sections/footer.liquid` | Allows office, wordmark, back-to-top blocks and a licence line | Hehku-style footer |
+| `sections/footer-group.json` | Cream footer, menus, office, wordmark, utilities | Hehku-style footer |
+| `snippets/re-theme-styles.liquid` | Loads `re-header.css` and `re-footer.css` | Global chrome styles |

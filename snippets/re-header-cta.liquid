@@ -1,0 +1,49 @@
+{%- doc -%}
+  Header call, shortlist, and primary CTA actions for the real estate header.
+
+  @param {object} section - Header section
+{%- enddoc -%}
+
+{%- liquid
+  capture tel
+    render 're-sanitize-phone', phone: settings.re_phone, keep_plus: true
+  endcapture
+
+  assign show_phone = false
+  if section.settings.re_show_header_phone and tel != blank
+    assign show_phone = true
+  endif
+
+  assign cta_label = section.settings.re_header_cta_label | default: 'List your property'
+  assign cta_link = section.settings.re_header_cta_link
+  assign show_cta = false
+  if cta_label != blank and cta_link != blank
+    assign show_cta = true
+  endif
+-%}
+
+<div class="re-header-cta">
+  <a
+    class="re-header-cta__icon"
+    href="/pages/shortlist"
+    aria-label="{{ 'real_estate.nav.shortlist' | t }}"
+  >
+    {% render 're-icon', name: 'heart' %}
+  </a>
+
+  {%- if show_phone -%}
+    <a
+      class="re-header-cta__icon re-header-cta__icon--phone"
+      href="tel:{{ tel }}"
+      aria-label="{{ 'real_estate.contact.call' | t }}"
+    >
+      {% render 're-icon', name: 'phone' %}
+    </a>
+  {%- endif -%}
+
+  {%- if show_cta -%}
+    <a class="re-header-cta__button" href="{{ cta_link }}">
+      {{ cta_label | escape }}
+    </a>
+  {%- endif -%}
+</div>

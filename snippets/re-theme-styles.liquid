@@ -27,6 +27,8 @@
 {% endstyle %}
 
 {{ 're-base.css' | asset_url | stylesheet_tag }}
+{{ 're-header.css' | asset_url | stylesheet_tag }}
+{{ 're-footer.css' | asset_url | stylesheet_tag }}
 
 {%- if re_reveal_enabled -%}
   <script>

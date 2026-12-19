@@ -7,26 +7,23 @@
       >
         {% render 're-shape', shape: 'blob', color: section.settings.shape_color, class: 're-about__shape' %}
         <div class="re-about__image re-about__image--primary">
-          {%- if section.settings.image_1 != blank -%}
-            {{
-              section.settings.image_1
-              | image_url: width: 1200
-              | image_tag: widths: '400, 600, 800, 1000, 1200', sizes: '(min-width: 990px) 35vw, 80vw', loading: 'lazy'
-            }}
-          {%- else -%}
-            {{ 'lifestyle-1' | placeholder_svg_tag: 're-about__placeholder' }}
-          {%- endif -%}
+          {% render 're-image',
+            image: section.settings.image_1,
+            fallback: 're-about-1.jpg',
+            widths: '400, 600, 800, 1000, 1200',
+            sizes: '(min-width: 990px) 35vw, 80vw',
+            placeholder: 'lifestyle-1'
+          %}
         </div>
         <div class="re-about__image re-about__image--secondary">
-          {%- if section.settings.image_2 != blank -%}
-            {{
-              section.settings.image_2
-              | image_url: width: 800
-              | image_tag: widths: '300, 450, 600, 800', sizes: '(min-width: 990px) 18vw, 40vw', loading: 'lazy'
-            }}
-          {%- else -%}
-            {{ 'lifestyle-2' | placeholder_svg_tag: 're-about__placeholder' }}
-          {%- endif -%}
+          {% render 're-image',
+            image: section.settings.image_2,
+            fallback: 're-about-2.jpg',
+            fallback_ratio: 'square',
+            widths: '300, 450, 600, 800',
+            sizes: '(min-width: 990px) 18vw, 40vw',
+            placeholder: 'lifestyle-2'
+          %}
         </div>
         {%- if section.settings.sticker_text != blank -%}
           <div class="re-about__sticker">
@@ -51,7 +48,7 @@
 
       <div
         class="re-stats re-about__stats"
-        data-re-reveal
+        data-re-reveal="stagger"
       >
         {%- content_for 'blocks' -%}
       </div>

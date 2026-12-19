@@ -1,0 +1,80 @@
+{%- doc -%}
+  Sample property card with bundled photography, shown by Featured properties while a tab has no
+  collection selected. Mirrors the markup of the product card + property details block.
+
+  @param {number} index - 0-based position, picks the sample listing
+  @param {string} [listing] - 'sale' | 'rent'. Default: 'sale'
+
+  @example
+  {% render 're-demo-property-card', index: forloop.index0, listing: 'rent' %}
+{%- enddoc -%}
+
+{%- liquid
+  assign titles = 'Olive Grove Villa|Skyline Residences|Harbour View Apartment|Maple Townhouse|The Exchange Offices|Linen Loft' | split: '|'
+  assign images = 're-hero.jpg|re-apartment.jpg|re-area-harbour.jpg|re-cta.jpg|re-commercial.jpg|re-about-1.jpg' | split: '|'
+  assign ratios = 'portrait|wide|portrait|portrait|landscape|portrait' | split: '|'
+  assign locations = 'Hillcrest|Downtown|Harbour|Old Town|Business Bay|Riverside' | split: '|'
+  assign beds_list = '4|2|3|3||1' | split: '|'
+  assign baths_list = '3|2|2|2|2|1' | split: '|'
+  assign area_list = '3200|1150|1600|1850|5400|780' | split: '|'
+  assign sale_prices = '1250000|640000|890000|720000|2100000|410000' | split: '|'
+  assign rent_prices = '4200|2100|3000|2600|9500|1500' | split: '|'
+
+  assign i = index | modulo: titles.size
+  assign listing_type = listing | default: 'sale'
+
+  if listing_type == 'rent'
+    assign price = rent_prices[i] | times: 100
+  else
+    assign price = sale_prices[i] | times: 100
+  endif
+
+  assign beds = beds_list[i]
+  if beds != blank
+    assign beds = beds | plus: 0
+  endif
+  assign baths = baths_list[i] | plus: 0
+  assign area = area_list[i] | plus: 0
+  assign badge_key = 'real_estate.listing_type.' | append: listing_type
+-%}
+
+<article class="re-demo-card">
+  <div class="re-demo-card__media">
+    {% render 're-image',
+      fallback: images[i],
+      fallback_ratio: ratios[i],
+      widths: '400, 600, 800',
+      sizes: '(min-width: 990px) 30vw, (min-width: 750px) 45vw, 82vw',
+      alt: titles[i],
+      class: 're-demo-card__image'
+    %}
+  </div>
+
+  <div class="re-demo-card__body">
+    <h3 class="re-demo-card__title h5">
+      <a
+        class="re-demo-card__link"
+        href="{{ routes.all_products_collection_url }}"
+      >
+        {{- titles[i] -}}
+      </a>
+    </h3>
+
+    <div class="re-property-details">
+      <div class="re-badges">
+        <span class="re-badge re-badge--{{ listing_type }}">{{ badge_key | t }}</span>
+      </div>
+      <span class="re-price">
+        <span class="re-price__amount">{{ price | money_without_trailing_zeros }}</span>
+        {%- if listing_type == 'rent' -%}
+          <span class="re-price__suffix">{{ 'real_estate.price.per_month' | t }}</span>
+        {%- endif -%}
+      </span>
+      <p class="re-location">
+        {%- render 're-icon', name: 'pin' -%}
+        <span>{{ locations[i] }}</span>
+      </p>
+      {% render 're-property-specs', beds: beds, baths: baths, area: area %}
+    </div>
+  </div>
+</article>

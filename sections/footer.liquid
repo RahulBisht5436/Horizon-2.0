@@ -52,6 +52,9 @@
   >
     {% content_for 'blocks' %}
   </div>
+  {%- if section.settings.re_licence_text != blank -%}
+    <p class="re-footer-licence">{{ section.settings.re_licence_text | escape }}</p>
+  {%- endif -%}
 </div>
 
 {% stylesheet %}
@@ -96,6 +99,16 @@
     .footer-content--isolated-grid-item-desktop > :last-child {
       grid-column: 1 / -1;
     }
+  }
+
+  .re-footer-licence {
+    margin: 24px 0 0;
+    font-size: 0.75rem;
+    color: rgb(var(--color-foreground-rgb) / 0.64);
+  }
+
+  .footer-content .re-footer-wordmark {
+    grid-column: 1 / -1;
   }
 {% endstylesheet %}
 
@@ -145,6 +158,15 @@
     },
     {
       "type": "email-signup"
+    },
+    {
+      "type": "re-office"
+    },
+    {
+      "type": "re-footer-wordmark"
+    },
+    {
+      "type": "re-back-to-top"
     }
   ],
   "enabled_on": {
@@ -206,6 +228,11 @@
       "step": 1,
       "unit": "px",
       "default": 20
+    },
+    {
+      "type": "text",
+      "id": "re_licence_text",
+      "label": "Licence line"
     }
   ],
   "presets": [

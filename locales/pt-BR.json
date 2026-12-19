@@ -429,6 +429,16 @@
     "rating": "Rated {{ rating }} out of 5",
     "scroll_previous": "Scroll to previous items",
     "scroll_next": "Scroll to next items",
-    "view_all": "View all"
+    "view_all": "View all",
+    "nav": {
+      "dialog_label": "Site menu",
+      "close_menu": "Close menu",
+      "main_menu": "main menu",
+      "back_to": "Back to {{ title }}",
+      "view_all": "View all {{ title }}",
+      "empty": "Add a menu in the theme editor.",
+      "shortlist": "Shortlist",
+      "back_to_top": "Back to top"
+    }
   }
 }

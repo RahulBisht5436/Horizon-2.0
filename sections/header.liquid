@@ -103,6 +103,7 @@
 
   capture actions
     render 'header-actions', customer_account_menu: section.settings.customer_account_menu, display_style: section.settings.actions_display_style, section: section
+    render 're-header-cta', section: section
   endcapture
 
   if shop.customer_accounts_enabled
@@ -340,6 +341,7 @@
 <header-component
   id="header-component"
   class="{{ class }}"
+  data-re-nav="{{ section.settings.re_nav_style | default: 'steps' }}"
   data-theme-color="rgb({{ section.settings.background_color_top.rgb | default: settings.page_background_color.rgb }})"
   data-bubble-style="{{ section.settings.bubble_style }}"
   {% if transparent %}
@@ -1831,6 +1833,67 @@
       "label": "t:settings.text_color_transparent",
       "placeholder": "t:settings.default",
       "visible_if": "{{ section.settings.enable_transparent_header_collection }}"
+    },
+    {
+      "type": "header",
+      "content": "Real estate navigation"
+    },
+    {
+      "type": "select",
+      "id": "re_nav_style",
+      "label": "Menu style",
+      "options": [
+        { "value": "steps", "label": "3-step panels" },
+        { "value": "horizon", "label": "Horizon default" }
+      ],
+      "default": "steps"
+    },
+    {
+      "type": "range",
+      "id": "re_panel_width",
+      "label": "Panel width",
+      "min": 320,
+      "max": 480,
+      "step": 8,
+      "unit": "px",
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "re_overlay_blur",
+      "label": "Overlay blur",
+      "min": 0,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "re_overlay_opacity",
+      "label": "Overlay opacity",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "%",
+      "default": 10
+    },
+    {
+      "type": "text",
+      "id": "re_header_cta_label",
+      "label": "Header button label",
+      "default": "List your property"
+    },
+    {
+      "type": "url",
+      "id": "re_header_cta_link",
+      "label": "Header button link"
+    },
+    {
+      "type": "checkbox",
+      "id": "re_show_header_phone",
+      "label": "Show phone button",
+      "default": true
     }
   ],
   "presets": []

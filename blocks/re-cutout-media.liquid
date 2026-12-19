@@ -5,6 +5,7 @@
 >
   {% render 're-cutout-media',
     image: block.settings.image,
+        image_style: block.settings.image_style,
     shape: block.settings.shape,
     shape_color: block.settings.shape_color,
     accent_shape: block.settings.accent_shape,
@@ -38,12 +39,37 @@
     },
     {
       "type": "select",
+      "id": "image_style",
+      "label": "Image style",
+      "options": [
+        {
+          "value": "framed",
+          "label": "Framed photo"
+        },
+        {
+          "value": "cutout",
+          "label": "Cut-out (transparent PNG)"
+        }
+      ],
+      "default": "framed"
+    },
+    {
+      "type": "select",
       "id": "aspect",
       "label": "Aspect ratio",
       "options": [
-        { "value": "portrait", "label": "Portrait" },
-        { "value": "square", "label": "Square" },
-        { "value": "landscape", "label": "Landscape" }
+        {
+          "value": "portrait",
+          "label": "Portrait"
+        },
+        {
+          "value": "square",
+          "label": "Square"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape"
+        }
       ],
       "default": "portrait"
     },
@@ -66,12 +92,30 @@
       "id": "shape",
       "label": "Background shape",
       "options": [
-        { "value": "arch", "label": "Arch" },
-        { "value": "blob", "label": "Blob" },
-        { "value": "blob-alt", "label": "Blob (alternate)" },
-        { "value": "circle", "label": "Circle" },
-        { "value": "quarter", "label": "Quarter circle" },
-        { "value": "none", "label": "None" }
+        {
+          "value": "arch",
+          "label": "Arch"
+        },
+        {
+          "value": "blob",
+          "label": "Blob"
+        },
+        {
+          "value": "blob-alt",
+          "label": "Blob (alternate)"
+        },
+        {
+          "value": "circle",
+          "label": "Circle"
+        },
+        {
+          "value": "quarter",
+          "label": "Quarter circle"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
       ],
       "default": "arch"
     },
@@ -80,11 +124,26 @@
       "id": "shape_color",
       "label": "Background shape color",
       "options": [
-        { "value": "accent-1", "label": "Accent 1 (warm)" },
-        { "value": "accent-2", "label": "Accent 2 (calm)" },
-        { "value": "accent-3", "label": "Accent 3 (sky)" },
-        { "value": "accent-4", "label": "Accent 4 (sun)" },
-        { "value": "dark", "label": "Dark" }
+        {
+          "value": "accent-1",
+          "label": "Accent 1 (warm)"
+        },
+        {
+          "value": "accent-2",
+          "label": "Accent 2 (calm)"
+        },
+        {
+          "value": "accent-3",
+          "label": "Accent 3 (sky)"
+        },
+        {
+          "value": "accent-4",
+          "label": "Accent 4 (sun)"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        }
       ],
       "default": "accent-1"
     },
@@ -93,10 +152,22 @@
       "id": "accent_shape",
       "label": "Accent shape",
       "options": [
-        { "value": "none", "label": "None" },
-        { "value": "circle", "label": "Circle" },
-        { "value": "burst", "label": "Burst" },
-        { "value": "blob", "label": "Blob" }
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "circle",
+          "label": "Circle"
+        },
+        {
+          "value": "burst",
+          "label": "Burst"
+        },
+        {
+          "value": "blob",
+          "label": "Blob"
+        }
       ],
       "default": "circle"
     },
@@ -105,11 +176,26 @@
       "id": "accent_color",
       "label": "Accent shape color",
       "options": [
-        { "value": "accent-1", "label": "Accent 1 (warm)" },
-        { "value": "accent-2", "label": "Accent 2 (calm)" },
-        { "value": "accent-3", "label": "Accent 3 (sky)" },
-        { "value": "accent-4", "label": "Accent 4 (sun)" },
-        { "value": "dark", "label": "Dark" }
+        {
+          "value": "accent-1",
+          "label": "Accent 1 (warm)"
+        },
+        {
+          "value": "accent-2",
+          "label": "Accent 2 (calm)"
+        },
+        {
+          "value": "accent-3",
+          "label": "Accent 3 (sky)"
+        },
+        {
+          "value": "accent-4",
+          "label": "Accent 4 (sun)"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        }
       ],
       "default": "accent-4",
       "visible_if": "{{ block.settings.accent_shape != 'none' }}"
@@ -128,9 +214,18 @@
       "id": "sticker_style",
       "label": "Sticker style",
       "options": [
-        { "value": "burst", "label": "Burst" },
-        { "value": "circle", "label": "Circle" },
-        { "value": "pill", "label": "Pill" }
+        {
+          "value": "burst",
+          "label": "Burst"
+        },
+        {
+          "value": "circle",
+          "label": "Circle"
+        },
+        {
+          "value": "pill",
+          "label": "Pill"
+        }
       ],
       "default": "burst",
       "visible_if": "{{ block.settings.sticker_text != blank }}"
@@ -140,10 +235,22 @@
       "id": "sticker_color",
       "label": "Sticker color",
       "options": [
-        { "value": "accent-1", "label": "Accent 1 (warm)" },
-        { "value": "accent-2", "label": "Accent 2 (calm)" },
-        { "value": "accent-3", "label": "Accent 3 (sky)" },
-        { "value": "accent-4", "label": "Accent 4 (sun)" }
+        {
+          "value": "accent-1",
+          "label": "Accent 1 (warm)"
+        },
+        {
+          "value": "accent-2",
+          "label": "Accent 2 (calm)"
+        },
+        {
+          "value": "accent-3",
+          "label": "Accent 3 (sky)"
+        },
+        {
+          "value": "accent-4",
+          "label": "Accent 4 (sun)"
+        }
       ],
       "default": "accent-4",
       "visible_if": "{{ block.settings.sticker_text != blank }}"
@@ -153,10 +260,22 @@
       "id": "sticker_position",
       "label": "Sticker position",
       "options": [
-        { "value": "top-start", "label": "Top start" },
-        { "value": "top-end", "label": "Top end" },
-        { "value": "bottom-start", "label": "Bottom start" },
-        { "value": "bottom-end", "label": "Bottom end" }
+        {
+          "value": "top-start",
+          "label": "Top start"
+        },
+        {
+          "value": "top-end",
+          "label": "Top end"
+        },
+        {
+          "value": "bottom-start",
+          "label": "Bottom start"
+        },
+        {
+          "value": "bottom-end",
+          "label": "Bottom end"
+        }
       ],
       "default": "top-end",
       "visible_if": "{{ block.settings.sticker_text != blank }}"

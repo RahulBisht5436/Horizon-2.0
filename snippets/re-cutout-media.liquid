@@ -15,6 +15,8 @@
   @param {string} [sticker_style] - Sticker style. Default: 'burst'
   @param {string} [sticker_color] - Sticker colour key. Default: 'accent-4'
   @param {string} [sticker_position] - 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end'. Default: 'top-end'
+  @param {string} [image_style] - 'framed' (photo clipped to an arch) | 'cutout' (transparent PNG on the shape). Default: 'framed'
+  @param {string} [fallback] - Bundled asset filename used when no image is set
   @param {string} [class] - Extra classes
 
   @example
@@ -29,17 +31,11 @@
   assign media_aspect = aspect | default: 'portrait'
   assign media_sizes = sizes | default: '(min-width: 750px) 50vw, 100vw'
   assign media_sticker_position = sticker_position | default: 'top-end'
-
-  assign loading = 'lazy'
-  assign fetchpriority = 'auto'
-  if eager
-    assign loading = 'eager'
-    assign fetchpriority = 'high'
-  endif
+  assign media_style = image_style | default: 'framed'
 -%}
 
 <div
-  class="re-cutout re-cutout--{{ media_aspect }} re-cutout--shape-{{ media_shape }} {{ class }}"
+  class="re-cutout re-cutout--{{ media_aspect }} re-cutout--shape-{{ media_shape }} re-cutout--style-{{ media_style }} {{ class }}"
   {% unless reveal == false %}
     data-re-reveal
   {% endunless %}
@@ -47,20 +43,17 @@
   {% render 're-shape', shape: media_shape, color: media_shape_color, class: 're-cutout__shape' %}
   {% render 're-shape', shape: media_accent_shape, color: media_accent_color, class: 're-cutout__accent' %}
 
-  {%- if image != blank -%}
-    {{
-      image
-      | image_url: width: 1600
-      | image_tag:
-        widths: '400, 600, 800, 1000, 1200, 1600',
-        sizes: media_sizes,
-        loading: loading,
-        fetchpriority: fetchpriority,
-        class: 're-cutout__image'
-    }}
-  {%- else -%}
-    {{ 'image' | placeholder_svg_tag: 're-cutout__image re-cutout__placeholder' }}
-  {%- endif -%}
+  <div class="re-cutout__frame">
+    {% render 're-image',
+      image: image,
+      fallback: fallback,
+      fallback_ratio: 'portrait',
+      widths: '400, 600, 800, 1000, 1200, 1600',
+      sizes: media_sizes,
+      eager: eager,
+      class: 're-cutout__image'
+    %}
+  </div>
 
   {%- if sticker_text != blank -%}
     <div class="re-cutout__sticker re-cutout__sticker--{{ media_sticker_position }}">

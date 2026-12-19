@@ -5,8 +5,8 @@
 ></script>
 
 {%- liquid
-  assign tab_blocks = section.blocks | where: 'type', '_re-search-tab'
-  assign stat_blocks = section.blocks | where: 'type', '_re-stat'
+  assign tab_blocks = section.blocks | where: 'type', 'search_tab'
+  assign stat_blocks = section.blocks | where: 'type', 'stat'
 
   assign default_action = routes.all_products_collection_url
   if tab_blocks.first.settings.collection != blank
@@ -16,6 +16,31 @@
   assign property_types = section.settings.property_types | split: ','
   assign budgets = section.settings.budget_options | split: ','
   assign form_id = 'ReHeroSearch-' | append: section.id
+
+  assign type_select_id = form_id | append: '-type'
+  assign type_label = 'real_estate.search.property_type' | t
+  assign type_empty_label = 'real_estate.search.any_type' | t
+  assign type_values = ''
+  for property_type in property_types
+    assign type_value = property_type | strip
+    if type_value != blank
+      assign type_values = type_values | append: type_value | append: '|~|'
+    endif
+  endfor
+
+  assign budget_select_id = form_id | append: '-budget'
+  assign budget_label = 'real_estate.search.budget' | t
+  assign budget_empty_label = 'real_estate.search.any_budget' | t
+  assign budget_values = ''
+  assign budget_labels = ''
+  for budget in budgets
+    assign budget_value = budget | strip | plus: 0
+    if budget_value > 0
+      assign budget_money = budget_value | times: 100 | money_without_trailing_zeros | strip_html
+      assign budget_values = budget_values | append: budget_value | append: '|~|'
+      assign budget_labels = budget_labels | append: budget_money | append: '|~|'
+    endif
+  endfor
 -%}
 
 {%- capture children -%}
@@ -118,54 +143,27 @@
               </div>
             {%- endif -%}
 
-            {%- if section.settings.property_types != blank -%}
-              <div class="re-search__field">
-                <label
-                  class="re-search__label"
-                  for="{{ form_id }}-type"
-                >
-                  {{- 'real_estate.search.property_type' | t -}}
-                </label>
-                <select
-                  id="{{ form_id }}-type"
-                  class="re-search__control"
-                  name="filter.p.m.property.property_type"
-                >
-                  <option value="">{{ 'real_estate.search.any_type' | t }}</option>
-                  {%- for property_type in property_types -%}
-                    {%- assign type_value = property_type | strip -%}
-                    {%- if type_value != blank -%}
-                      <option value="{{ type_value | escape }}">{{ type_value | escape }}</option>
-                    {%- endif -%}
-                  {%- endfor -%}
-                </select>
-              </div>
+            {%- if type_values != blank -%}
+              {% render 're-select',
+                id: type_select_id,
+                name: 'filter.p.m.property.property_type',
+                label: type_label,
+                empty_label: type_empty_label,
+                values: type_values,
+                class: 're-search__field'
+              %}
             {%- endif -%}
 
-            {%- if section.settings.budget_options != blank -%}
-              <div class="re-search__field">
-                <label
-                  class="re-search__label"
-                  for="{{ form_id }}-budget"
-                >
-                  {{- 'real_estate.search.budget' | t -}}
-                </label>
-                <select
-                  id="{{ form_id }}-budget"
-                  class="re-search__control"
-                  name="filter.v.price.lte"
-                >
-                  <option value="">{{ 'real_estate.search.any_budget' | t }}</option>
-                  {%- for budget in budgets -%}
-                    {%- assign budget_value = budget | strip | plus: 0 -%}
-                    {%- if budget_value > 0 -%}
-                      <option value="{{ budget_value }}">
-                        {{- budget_value | times: 100 | money_without_trailing_zeros -}}
-                      </option>
-                    {%- endif -%}
-                  {%- endfor -%}
-                </select>
-              </div>
+            {%- if budget_values != blank -%}
+              {% render 're-select',
+                id: budget_select_id,
+                name: 'filter.v.price.lte',
+                label: budget_label,
+                empty_label: budget_empty_label,
+                values: budget_values,
+                labels: budget_labels,
+                class: 're-search__field'
+              %}
             {%- endif -%}
 
             <button
@@ -182,7 +180,7 @@
       {%- if stat_blocks.size > 0 -%}
         <div
           class="re-stats re-hero__stats"
-          data-re-reveal
+          data-re-reveal="stagger"
         >
           {%- for stat in stat_blocks -%}
             {% render 're-stat', block: stat %}
@@ -194,6 +192,8 @@
     <div class="re-hero__media">
       {% render 're-cutout-media',
         image: section.settings.image,
+        image_style: section.settings.image_style,
+        fallback: 're-hero.jpg',
         shape: section.settings.shape,
         shape_color: section.settings.shape_color,
         accent_shape: section.settings.accent_shape,
@@ -278,6 +278,8 @@
 
   /* Search card */
   .re-search {
+    position: relative;
+    z-index: 2;
     display: block;
     width: 100%;
     max-width: 760px;
@@ -339,7 +341,7 @@
     gap: 8px;
 
     @media screen and (min-width: 750px) {
-      grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)) auto;
+      grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)) auto;
       align-items: end;
     }
   }
@@ -347,26 +349,53 @@
   .re-search__field {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding: 8px 14px;
+    gap: 4px;
+    padding: 10px 18px;
     border-radius: var(--re-radius-md);
     background: rgb(var(--re-dark-rgb) / 0.04);
+    box-shadow: 0 0 0 0 transparent;
     min-width: 0;
+    transition:
+      background-color 0.25s ease,
+      box-shadow 0.3s var(--re-ease-out);
   }
 
-  .re-search__label {
+  .re-search__field:hover {
+    background: rgb(var(--re-dark-rgb) / 0.07);
+  }
+
+  .re-search__field:focus-within,
+  .re-search__field[data-open] {
+    background: #fff;
+    box-shadow:
+      0 0 0 1.5px var(--re-dark),
+      0 8px 24px -12px rgb(var(--re-dark-rgb) / 0.35);
+  }
+
+  .re-search__label,
+  .re-search .re-select__label {
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     opacity: 0.7;
+    transition: opacity 0.2s ease;
   }
 
-  .re-search__control {
+  .re-search__field:focus-within .re-search__label,
+  .re-search__field[data-open] .re-select__label {
+    opacity: 1;
+  }
+
+  /* Doubled class beats Horizon's global `input:not([type='checkbox'], [type='radio'])` background. */
+  .re-search__control.re-search__control {
     width: 100%;
     min-height: 32px;
     padding: 0;
     border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    appearance: none;
     background: transparent;
     color: inherit;
     font: inherit;
@@ -378,8 +407,18 @@
     outline: none;
   }
 
-  .re-search__field:focus-within {
-    box-shadow: 0 0 0 2px var(--re-dark);
+  .re-search__control::placeholder {
+    color: inherit;
+    opacity: 0.5;
+    transition: opacity 0.25s ease;
+  }
+
+  .re-search__control:focus::placeholder {
+    opacity: 0.3;
+  }
+
+  .re-search__control::-webkit-search-cancel-button {
+    -webkit-appearance: none;
   }
 
   .re-search__submit {
@@ -398,15 +437,85 @@
   "class": "re-section-wrapper",
   "blocks": [
     {
-      "type": "_re-search-tab"
+      "type": "search_tab",
+      "name": "Search tab",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Buy"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection",
+          "info": "Searches without a location go to this collection with the selected filters applied."
+        },
+        {
+          "type": "select",
+          "id": "listing_type",
+          "label": "Listing type filter",
+          "info": "Applied when visitors search by location. Must match the property.listing_type metafield values.",
+          "options": [
+            {
+              "value": "",
+              "label": "None"
+            },
+            {
+              "value": "Sale",
+              "label": "Sale"
+            },
+            {
+              "value": "Rent",
+              "label": "Rent"
+            },
+            {
+              "value": "Lease",
+              "label": "Lease"
+            }
+          ],
+          "default": ""
+        }
+      ]
     },
     {
-      "type": "_re-stat"
+      "type": "stat",
+      "name": "Statistic",
+      "settings": [
+        {
+          "type": "number",
+          "id": "value",
+          "label": "Value",
+          "default": 1200
+        },
+        {
+          "type": "text",
+          "id": "prefix",
+          "label": "Prefix",
+          "info": "e.g. $ or ₹"
+        },
+        {
+          "type": "text",
+          "id": "suffix",
+          "label": "Suffix",
+          "default": "+"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Homes sold"
+        }
+      ]
     }
   ],
   "max_blocks": 7,
   "disabled_on": {
-    "groups": ["header", "footer"]
+    "groups": [
+      "header",
+      "footer"
+    ]
   },
   "settings": [
     {
@@ -482,11 +591,33 @@
     },
     {
       "type": "select",
+      "id": "image_style",
+      "label": "Image style",
+      "options": [
+        {
+          "value": "framed",
+          "label": "Framed photo"
+        },
+        {
+          "value": "cutout",
+          "label": "Cut-out (transparent PNG)"
+        }
+      ],
+      "default": "framed"
+    },
+    {
+      "type": "select",
       "id": "media_position",
       "label": "Media position on desktop",
       "options": [
-        { "value": "end", "label": "Right" },
-        { "value": "start", "label": "Left" }
+        {
+          "value": "end",
+          "label": "Right"
+        },
+        {
+          "value": "start",
+          "label": "Left"
+        }
       ],
       "default": "end"
     },
@@ -495,12 +626,30 @@
       "id": "shape",
       "label": "Background shape",
       "options": [
-        { "value": "arch", "label": "Arch" },
-        { "value": "blob", "label": "Blob" },
-        { "value": "blob-alt", "label": "Blob (alternate)" },
-        { "value": "circle", "label": "Circle" },
-        { "value": "quarter", "label": "Quarter circle" },
-        { "value": "none", "label": "None" }
+        {
+          "value": "arch",
+          "label": "Arch"
+        },
+        {
+          "value": "blob",
+          "label": "Blob"
+        },
+        {
+          "value": "blob-alt",
+          "label": "Blob (alternate)"
+        },
+        {
+          "value": "circle",
+          "label": "Circle"
+        },
+        {
+          "value": "quarter",
+          "label": "Quarter circle"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
       ],
       "default": "arch"
     },
@@ -509,11 +658,26 @@
       "id": "shape_color",
       "label": "Background shape color",
       "options": [
-        { "value": "accent-1", "label": "Accent 1 (warm)" },
-        { "value": "accent-2", "label": "Accent 2 (calm)" },
-        { "value": "accent-3", "label": "Accent 3 (sky)" },
-        { "value": "accent-4", "label": "Accent 4 (sun)" },
-        { "value": "dark", "label": "Dark" }
+        {
+          "value": "accent-1",
+          "label": "Accent 1 (warm)"
+        },
+        {
+          "value": "accent-2",
+          "label": "Accent 2 (calm)"
+        },
+        {
+          "value": "accent-3",
+          "label": "Accent 3 (sky)"
+        },
+        {
+          "value": "accent-4",
+          "label": "Accent 4 (sun)"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        }
       ],
       "default": "accent-1"
     },
@@ -522,10 +686,22 @@
       "id": "accent_shape",
       "label": "Accent shape",
       "options": [
-        { "value": "none", "label": "None" },
-        { "value": "circle", "label": "Circle" },
-        { "value": "burst", "label": "Burst" },
-        { "value": "blob", "label": "Blob" }
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "circle",
+          "label": "Circle"
+        },
+        {
+          "value": "burst",
+          "label": "Burst"
+        },
+        {
+          "value": "blob",
+          "label": "Blob"
+        }
       ],
       "default": "circle"
     },
@@ -534,11 +710,26 @@
       "id": "accent_color",
       "label": "Accent shape color",
       "options": [
-        { "value": "accent-1", "label": "Accent 1 (warm)" },
-        { "value": "accent-2", "label": "Accent 2 (calm)" },
-        { "value": "accent-3", "label": "Accent 3 (sky)" },
-        { "value": "accent-4", "label": "Accent 4 (sun)" },
-        { "value": "dark", "label": "Dark" }
+        {
+          "value": "accent-1",
+          "label": "Accent 1 (warm)"
+        },
+        {
+          "value": "accent-2",
+          "label": "Accent 2 (calm)"
+        },
+        {
+          "value": "accent-3",
+          "label": "Accent 3 (sky)"
+        },
+        {
+          "value": "accent-4",
+          "label": "Accent 4 (sun)"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        }
       ],
       "default": "accent-2",
       "visible_if": "{{ section.settings.accent_shape != 'none' }}"
@@ -554,10 +745,22 @@
       "id": "sticker_1_color",
       "label": "Sticker 1 color",
       "options": [
-        { "value": "accent-1", "label": "Accent 1 (warm)" },
-        { "value": "accent-2", "label": "Accent 2 (calm)" },
-        { "value": "accent-3", "label": "Accent 3 (sky)" },
-        { "value": "accent-4", "label": "Accent 4 (sun)" }
+        {
+          "value": "accent-1",
+          "label": "Accent 1 (warm)"
+        },
+        {
+          "value": "accent-2",
+          "label": "Accent 2 (calm)"
+        },
+        {
+          "value": "accent-3",
+          "label": "Accent 3 (sky)"
+        },
+        {
+          "value": "accent-4",
+          "label": "Accent 4 (sun)"
+        }
       ],
       "default": "accent-4"
     },
@@ -572,10 +775,22 @@
       "id": "sticker_2_color",
       "label": "Sticker 2 color",
       "options": [
-        { "value": "accent-1", "label": "Accent 1 (warm)" },
-        { "value": "accent-2", "label": "Accent 2 (calm)" },
-        { "value": "accent-3", "label": "Accent 3 (sky)" },
-        { "value": "accent-4", "label": "Accent 4 (sun)" }
+        {
+          "value": "accent-1",
+          "label": "Accent 1 (warm)"
+        },
+        {
+          "value": "accent-2",
+          "label": "Accent 2 (calm)"
+        },
+        {
+          "value": "accent-3",
+          "label": "Accent 3 (sky)"
+        },
+        {
+          "value": "accent-4",
+          "label": "Accent 4 (sun)"
+        }
       ],
       "default": "accent-3"
     },
@@ -616,23 +831,42 @@
       "category": "Real estate",
       "blocks": {
         "tab_buy": {
-          "type": "_re-search-tab",
-          "settings": { "label": "Buy", "listing_type": "Sale" }
+          "type": "search_tab",
+          "settings": {
+            "label": "Buy",
+            "listing_type": "Sale"
+          }
         },
         "tab_rent": {
-          "type": "_re-search-tab",
-          "settings": { "label": "Rent", "listing_type": "Rent" }
+          "type": "search_tab",
+          "settings": {
+            "label": "Rent",
+            "listing_type": "Rent"
+          }
         },
         "stat_homes": {
-          "type": "_re-stat",
-          "settings": { "value": 1200, "suffix": "+", "label": "Homes sold" }
+          "type": "stat",
+          "settings": {
+            "value": 1200,
+            "suffix": "+",
+            "label": "Homes sold"
+          }
         },
         "stat_rating": {
-          "type": "_re-stat",
-          "settings": { "value": 4.9, "suffix": "★", "label": "Average rating" }
+          "type": "stat",
+          "settings": {
+            "value": 4.9,
+            "suffix": "★",
+            "label": "Average rating"
+          }
         }
       },
-      "block_order": ["tab_buy", "tab_rent", "stat_homes", "stat_rating"]
+      "block_order": [
+        "tab_buy",
+        "tab_rent",
+        "stat_homes",
+        "stat_rating"
+      ]
     }
   ]
 }

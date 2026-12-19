@@ -1,0 +1,45 @@
+<button
+  type="button"
+  class="re-back-to-top"
+  data-re-back-to-top
+  {{ block.shopify_attributes }}
+>
+  {{ 'real_estate.nav.back_to_top' | t }}
+</button>
+
+{% stylesheet %}
+  .re-back-to-top {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  document.querySelectorAll('[data-re-back-to-top]').forEach((button) => {
+    if (button.dataset.bound === 'true') return;
+    button.dataset.bound = 'true';
+    button.addEventListener('click', () => {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    });
+  });
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Back to top",
+  "tag": null,
+  "settings": [],
+  "presets": [
+    {
+      "name": "Back to top"
+    }
+  ]
+}
+{% endschema %}

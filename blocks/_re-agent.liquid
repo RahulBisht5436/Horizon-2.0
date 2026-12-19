@@ -17,15 +17,20 @@
     class="re-agent__media"
     style="--re-agent-bg: var(--re-{{ block.settings.color }});"
   >
-    {%- if block.settings.image != blank -%}
-      {{
-        block.settings.image
-        | image_url: width: 600
-        | image_tag: widths: '240, 360, 480, 600', sizes: '(min-width: 990px) 20vw, 60vw', loading: 'lazy', class: 're-agent__image'
-      }}
-    {%- else -%}
-      {{ 'image' | placeholder_svg_tag: 're-agent__image re-agent__placeholder' }}
-    {%- endif -%}
+    {%- liquid
+      assign fallback = blank
+      unless block.settings.demo_image == 'none'
+        assign fallback = 're-agent-' | append: block.settings.demo_image | append: '.jpg'
+      endunless
+    -%}
+    {% render 're-image',
+      image: block.settings.image,
+      fallback: fallback,
+      widths: '240, 360, 480, 600, 800',
+      sizes: '(min-width: 990px) 22vw, 46vw',
+      alt: block.settings.name,
+      class: 're-agent__image'
+    %}
   </div>
 
   <div class="re-agent__body">
@@ -83,7 +88,21 @@
       "type": "image_picker",
       "id": "image",
       "label": "Photo",
-      "info": "A cut-out portrait with a transparent background looks best."
+      "info": "A portrait on a plain background looks best."
+    },
+    {
+      "type": "select",
+      "id": "demo_image",
+      "label": "Demo photo",
+      "info": "Shown until you add your own photo.",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "1", "label": "Portrait 1" },
+        { "value": "2", "label": "Portrait 2" },
+        { "value": "3", "label": "Portrait 3" },
+        { "value": "4", "label": "Portrait 4" }
+      ],
+      "default": "none"
     },
     {
       "type": "text",

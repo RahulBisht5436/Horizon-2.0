@@ -1,0 +1,294 @@
+{%- doc -%}
+  Styled, animated dropdown that replaces the native select menu. A hidden native `<select>` keeps
+  the form value, so it submits normally and is shown as-is when JavaScript is unavailable.
+
+  @param {string} id - Unique id for the native select; other ids derive from it
+  @param {string} name - Form field name
+  @param {string} label - Visible label
+  @param {string} empty_label - Label for the empty ("any") option
+  @param {string} values - Option values joined with '|~|'
+  @param {string} [labels] - Option labels joined with '|~|', same order as values. Defaults to values
+  @param {string} [class] - Extra classes on the wrapper
+
+  @example
+  {% render 're-select', id: 'Type', name: 'type', label: 'Type', empty_label: 'Any', values: 'Villa|~|Plot' %}
+{%- enddoc -%}
+
+{%- liquid
+  assign value_list = values | split: '|~|'
+  if labels != blank
+    assign label_list = labels | split: '|~|'
+  else
+    assign label_list = value_list
+  endif
+  assign label_id = id | append: '-label'
+  assign listbox_id = id | append: '-listbox'
+-%}
+
+<script
+  src="{{ 're-select.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+
+<re-select-component
+  class="re-select {{ class }}"
+  data-placement="bottom"
+>
+  <label
+    id="{{ label_id }}"
+    class="re-select__label"
+    for="{{ id }}"
+  >
+    {{- label -}}
+  </label>
+
+  <select
+    id="{{ id }}"
+    class="re-select__native"
+    name="{{ name }}"
+    ref="native"
+    on:change="/onNativeChange"
+  >
+    <option value="">{{ empty_label }}</option>
+    {%- for value in value_list -%}
+      <option value="{{ value | escape }}">{{ label_list[forloop.index0] | default: value | escape }}</option>
+    {%- endfor -%}
+  </select>
+
+  <button
+    type="button"
+    class="re-select__trigger"
+    role="combobox"
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    aria-controls="{{ listbox_id }}"
+    aria-labelledby="{{ label_id }}"
+    ref="trigger"
+    on:click="/toggle"
+    on:keydown="/onKeydown"
+    on:blur="/onBlur"
+  >
+    <span
+      class="re-select__value"
+      ref="value"
+    >
+      {{- empty_label -}}
+    </span>
+    {% render 're-icon', name: 'chevron-down', class: 're-select__chevron' %}
+  </button>
+
+  <ul
+    id="{{ listbox_id }}"
+    class="re-select__list"
+    role="listbox"
+    aria-labelledby="{{ label_id }}"
+    tabindex="-1"
+    ref="listbox"
+  >
+    <li
+      id="{{ id }}-option-0"
+      class="re-select__option"
+      role="option"
+      aria-selected="true"
+      data-label="{{ empty_label | escape }}"
+      style="--i: 0;"
+      ref="options[]"
+      on:click="/onOptionClick"
+    >
+      <span>{{ empty_label }}</span>
+      {% render 're-icon', name: 'check', class: 're-select__check' %}
+    </li>
+    {%- for value in value_list -%}
+      {%- assign option_label = label_list[forloop.index0] | default: value -%}
+      <li
+        id="{{ id }}-option-{{ forloop.index }}"
+        class="re-select__option"
+        role="option"
+        aria-selected="false"
+        data-label="{{ option_label | escape }}"
+        style="--i: {{ forloop.index }};"
+        ref="options[]"
+        on:click="/onOptionClick"
+      >
+        <span>{{ option_label | escape }}</span>
+        {% render 're-icon', name: 'check', class: 're-select__check' %}
+      </li>
+    {%- endfor -%}
+  </ul>
+</re-select-component>
+
+{% stylesheet %}
+  .re-select {
+    position: relative;
+  }
+
+  /* Until the component upgrades (or without JS) the native select is used. */
+  re-select-component:not(:defined) .re-select__trigger,
+  re-select-component:not(:defined) .re-select__list,
+  .re-select:defined .re-select__native {
+    display: none;
+  }
+
+  .re-select__native,
+  .re-select__trigger {
+    width: 100%;
+    min-height: 32px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 1rem;
+    text-align: start;
+  }
+
+  .re-select__native:focus,
+  .re-select__trigger:focus {
+    outline: none;
+  }
+
+  .re-select__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  /* Make the whole field the click target. */
+  .re-select__trigger::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .re-select__value {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    opacity: 0.5;
+    transition: opacity 0.2s ease;
+  }
+
+  .re-select[data-has-value] .re-select__value {
+    opacity: 1;
+  }
+
+  .re-select__chevron {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    opacity: 0.7;
+    transition: transform 0.35s var(--re-ease-out), opacity 0.2s ease;
+  }
+
+  .re-select[data-open] .re-select__chevron {
+    transform: rotate(180deg);
+    opacity: 1;
+  }
+
+  .re-select__list {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(100% + 8px);
+    z-index: 20;
+    min-width: 200px;
+    max-height: min(320px, 60vh);
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: var(--re-radius-md);
+    background: #fff;
+    color: var(--re-dark);
+    box-shadow:
+      0 0 0 1px rgb(var(--re-dark-rgb) / 0.06),
+      0 24px 48px -16px rgb(var(--re-dark-rgb) / 0.28);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px) scale(0.97);
+    transform-origin: top center;
+    transition:
+      opacity 0.15s ease,
+      transform 0.25s var(--re-ease-out),
+      visibility 0s linear 0.25s;
+  }
+
+  .re-select[data-placement='top'] .re-select__list {
+    top: auto;
+    bottom: calc(100% + 8px);
+    transform: translateY(8px) scale(0.97);
+    transform-origin: bottom center;
+  }
+
+  .re-select[data-open] .re-select__list {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.2s ease,
+      transform 0.4s var(--re-ease-out),
+      visibility 0s;
+  }
+
+  .re-select__option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--re-radius-sm);
+    font-size: 0.9375rem;
+    cursor: pointer;
+    user-select: none;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition:
+      background-color 0.15s ease,
+      opacity 0.2s ease,
+      transform 0.3s var(--re-ease-out);
+  }
+
+  .re-select[data-open] .re-select__option {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s, min(calc(var(--i) * 25ms), 200ms), min(calc(var(--i) * 25ms), 200ms);
+  }
+
+  .re-select__option[data-active] {
+    background: rgb(var(--re-dark-rgb) / 0.06);
+  }
+
+  .re-select__option[aria-selected='true'] {
+    font-weight: 600;
+  }
+
+  .re-select__check {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: opacity 0.2s ease, transform 0.3s var(--re-ease-out);
+  }
+
+  .re-select__option[aria-selected='true'] .re-select__check {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .re-select__list,
+    .re-select[data-open] .re-select__list,
+    .re-select__option,
+    .re-select[data-open] .re-select__option,
+    .re-select__chevron,
+    .re-select__check {
+      transition-duration: 0s;
+      transition-delay: 0s;
+    }
+  }
+{% endstylesheet %}

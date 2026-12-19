@@ -13,7 +13,7 @@
     <ul
       class="re-agents"
       role="list"
-      data-re-reveal
+      data-re-reveal="stagger"
     >
       {%- content_for 'blocks' -%}
     </ul>
@@ -58,8 +58,8 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: bottom center;
-    transition: transform 0.5s var(--re-ease-out);
+    object-position: top center;
+    transition: transform 1s var(--re-ease-out);
   }
 
   .re-agent:hover .re-agent__image {
@@ -127,7 +127,10 @@
   ],
   "max_blocks": 8,
   "disabled_on": {
-    "groups": ["header", "footer"]
+    "groups": [
+      "header",
+      "footer"
+    ]
   },
   "settings": [
     {
@@ -200,12 +203,49 @@
       "name": "Agents",
       "category": "Real estate",
       "blocks": {
-        "agent_1": { "type": "_re-agent", "settings": { "name": "Maya Patel", "role": "Senior advisor", "color": "accent-1" } },
-        "agent_2": { "type": "_re-agent", "settings": { "name": "Daniel Brooks", "role": "Rentals lead", "color": "accent-3" } },
-        "agent_3": { "type": "_re-agent", "settings": { "name": "Sofia Alvarez", "role": "Luxury homes", "color": "accent-2" } },
-        "agent_4": { "type": "_re-agent", "settings": { "name": "Arjun Mehta", "role": "Commercial", "color": "accent-4" } }
+        "agent_1": {
+          "type": "_re-agent",
+          "settings": {
+            "name": "Maya Patel",
+            "role": "Senior advisor",
+            "color": "accent-1",
+            "demo_image": "1"
+          }
+        },
+        "agent_2": {
+          "type": "_re-agent",
+          "settings": {
+            "name": "Daniel Brooks",
+            "role": "Rentals lead",
+            "color": "accent-3",
+            "demo_image": "2"
+          }
+        },
+        "agent_3": {
+          "type": "_re-agent",
+          "settings": {
+            "name": "Sofia Alvarez",
+            "role": "Luxury homes",
+            "color": "accent-2",
+            "demo_image": "3"
+          }
+        },
+        "agent_4": {
+          "type": "_re-agent",
+          "settings": {
+            "name": "Arjun Mehta",
+            "role": "Commercial",
+            "color": "accent-4",
+            "demo_image": "4"
+          }
+        }
       },
-      "block_order": ["agent_1", "agent_2", "agent_3", "agent_4"]
+      "block_order": [
+        "agent_1",
+        "agent_2",
+        "agent_3",
+        "agent_4"
+      ]
     }
   ]
 }
