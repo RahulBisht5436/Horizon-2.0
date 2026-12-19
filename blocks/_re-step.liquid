@@ -1,0 +1,64 @@
+<li
+  class="re-step"
+  style="--re-icon-badge-bg: var(--re-{{ block.settings.color }});"
+  {{ block.shopify_attributes }}
+>
+  <div class="re-step__marker">
+    <span class="re-icon-badge">{% render 're-icon', name: block.settings.icon %}</span>
+  </div>
+  <h3 class="re-step__title h5">{{ block.settings.title | escape }}</h3>
+  {%- if block.settings.text != blank -%}
+    <p class="re-step__text">{{ block.settings.text | escape }}</p>
+  {%- endif -%}
+</li>
+
+{% schema %}
+{
+  "name": "Step",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "Icon",
+      "options": [
+        { "value": "search", "label": "Search" },
+        { "value": "calendar", "label": "Calendar" },
+        { "value": "document", "label": "Document" },
+        { "value": "key", "label": "Key" },
+        { "value": "home", "label": "Home" },
+        { "value": "users", "label": "People" },
+        { "value": "shield", "label": "Shield" },
+        { "value": "tag", "label": "Price tag" },
+        { "value": "sparkle", "label": "Sparkle" },
+        { "value": "phone", "label": "Phone" }
+      ],
+      "default": "search"
+    },
+    {
+      "type": "select",
+      "id": "color",
+      "label": "Icon background",
+      "options": [
+        { "value": "accent-1", "label": "Accent 1 (warm)" },
+        { "value": "accent-2", "label": "Accent 2 (calm)" },
+        { "value": "accent-3", "label": "Accent 3 (sky)" },
+        { "value": "accent-4", "label": "Accent 4 (sun)" }
+      ],
+      "default": "accent-3"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Search"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Browse verified listings with real photos and honest prices."
+    }
+  ]
+}
+{% endschema %}

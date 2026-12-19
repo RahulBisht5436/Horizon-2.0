@@ -1,0 +1,212 @@
+{%- capture children -%}
+  <div class="re-section__inner">
+    {% render 're-section-heading',
+      eyebrow: section.settings.eyebrow,
+      heading: section.settings.heading,
+      image_1: section.settings.heading_image_1,
+      text: section.settings.text,
+      alignment: 'center',
+      link_label: section.settings.link_label,
+      link_url: section.settings.link_url
+    %}
+
+    <ul
+      class="re-agents"
+      role="list"
+      data-re-reveal
+    >
+      {%- content_for 'blocks' -%}
+    </ul>
+  </div>
+{%- endcapture -%}
+
+{% render 're-section', section: section, children: children, class: 're-agents-section' %}
+
+{% stylesheet %}
+  .re-agents {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media screen and (min-width: 990px) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 32px 24px;
+    }
+  }
+
+  .re-agent {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    text-align: center;
+  }
+
+  .re-agent__media {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 999px 999px var(--re-radius-md) var(--re-radius-md);
+    background: var(--re-agent-bg);
+  }
+
+  .re-agent__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: bottom center;
+    transition: transform 0.5s var(--re-ease-out);
+  }
+
+  .re-agent:hover .re-agent__image {
+    transform: scale(1.04);
+  }
+
+  .re-agent__placeholder {
+    opacity: 0.4;
+  }
+
+  .re-agent__body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .re-agent__name,
+  .re-agent__role {
+    margin: 0;
+  }
+
+  .re-agent__role {
+    font-size: 0.875rem;
+    color: var(--color-foreground-muted, currentColor);
+  }
+
+  .re-agent__actions {
+    display: flex;
+    gap: 8px;
+    margin-block-start: 10px;
+  }
+
+  .re-agent__action {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.18);
+    color: inherit;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--re-dark);
+      border-color: var(--re-dark);
+      color: #fff;
+    }
+
+    .re-icon {
+      width: 18px;
+      height: 18px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Agents",
+  "blocks": [
+    {
+      "type": "_re-agent"
+    }
+  ],
+  "max_blocks": 8,
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Our team"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Type [img1] to place a small image inside the heading.",
+      "default": "Meet the people who <em>know</em> the market"
+    },
+    {
+      "type": "image_picker",
+      "id": "heading_image_1",
+      "label": "Image for [img1]"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label",
+      "default": "All agents"
+    },
+    {
+      "type": "url",
+      "id": "link_url",
+      "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "alpha": true
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "Agents",
+      "category": "Real estate",
+      "blocks": {
+        "agent_1": { "type": "_re-agent", "settings": { "name": "Maya Patel", "role": "Senior advisor", "color": "accent-1" } },
+        "agent_2": { "type": "_re-agent", "settings": { "name": "Daniel Brooks", "role": "Rentals lead", "color": "accent-3" } },
+        "agent_3": { "type": "_re-agent", "settings": { "name": "Sofia Alvarez", "role": "Luxury homes", "color": "accent-2" } },
+        "agent_4": { "type": "_re-agent", "settings": { "name": "Arjun Mehta", "role": "Commercial", "color": "accent-4" } }
+      },
+      "block_order": ["agent_1", "agent_2", "agent_3", "agent_4"]
+    }
+  ]
+}
+{% endschema %}

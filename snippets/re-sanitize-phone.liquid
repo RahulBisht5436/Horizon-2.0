@@ -1,0 +1,32 @@
+{%- doc -%}
+  Outputs a phone number reduced to digits (and an optional leading +) so merchant input can be
+  used safely in `tel:` and `https://wa.me/` links.
+
+  @param {string} phone - Raw phone number
+  @param {boolean} [keep_plus] - Keep a leading "+" (for tel: links). Default: false
+
+  @example
+  <a href="tel:{% render 're-sanitize-phone', phone: settings.re_phone, keep_plus: true %}">
+{%- enddoc -%}
+
+{%- liquid
+  assign allowed = '0123456789'
+  assign digits = ''
+  assign raw = phone | strip
+  assign chars = raw | split: ''
+
+  for char in chars
+    if allowed contains char
+      assign digits = digits | append: char
+    endif
+  endfor
+
+  if keep_plus and digits != blank
+    assign first_char = raw | slice: 0
+    if first_char == '+'
+      assign digits = '+' | append: digits
+    endif
+  endif
+
+  echo digits
+-%}

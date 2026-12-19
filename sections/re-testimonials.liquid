@@ -1,0 +1,198 @@
+{%- capture children -%}
+  <div class="re-section__inner">
+    {% render 're-section-heading',
+      eyebrow: section.settings.eyebrow,
+      heading: section.settings.heading,
+      image_1: section.settings.heading_image_1,
+      image_2: section.settings.heading_image_2,
+      text: section.settings.text,
+      alignment: 'center'
+    %}
+
+    <ul
+      class="re-testimonials"
+      role="list"
+      data-re-reveal
+    >
+      {%- content_for 'blocks' -%}
+    </ul>
+  </div>
+{%- endcapture -%}
+
+{% render 're-section', section: section, children: children, class: 're-testimonials-section' %}
+
+{% stylesheet %}
+  /* CSS columns give a lightweight masonry layout without JS. */
+  .re-testimonials {
+    columns: 1;
+    column-gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media screen and (min-width: 750px) {
+      columns: 2;
+    }
+
+    @media screen and (min-width: 990px) {
+      columns: 3;
+      column-gap: 24px;
+    }
+  }
+
+  .re-testimonial {
+    break-inside: avoid;
+    margin-block-end: 20px;
+
+    @media screen and (min-width: 990px) {
+      margin-block-end: 24px;
+    }
+  }
+
+  .re-testimonial__figure {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin: 0;
+    padding: clamp(24px, 3vw, 32px);
+    border-radius: var(--re-radius-lg);
+    background: var(--re-testimonial-bg);
+    color: var(--re-dark);
+  }
+
+  .re-testimonial__rating {
+    display: flex;
+    gap: 2px;
+
+    .re-icon {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+  }
+
+  .re-testimonial__quote {
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+
+    p {
+      margin: 0;
+    }
+
+    p + p {
+      margin-block-start: 0.75em;
+    }
+  }
+
+  .re-testimonial__author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    > span {
+      display: flex;
+      flex-direction: column;
+    }
+  }
+
+  .re-testimonial__avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .re-testimonial__role {
+    font-size: 0.875rem;
+    opacity: 0.75;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Testimonials",
+  "blocks": [
+    {
+      "type": "_re-testimonial"
+    }
+  ],
+  "max_blocks": 12,
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Reviews"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Type [img1] or [img2] to place small images inside the heading.",
+      "default": "Loved by [img1] <em>homeowners</em>"
+    },
+    {
+      "type": "image_picker",
+      "id": "heading_image_1",
+      "label": "Image for [img1]"
+    },
+    {
+      "type": "image_picker",
+      "id": "heading_image_2",
+      "label": "Image for [img2]"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "alpha": true
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "Testimonials",
+      "category": "Real estate",
+      "blocks": {
+        "t_1": { "type": "_re-testimonial", "settings": { "author": "Priya & Sam", "role": "Bought a 3-bed villa", "color": "accent-3", "quote": "<p>They found us a home in two weeks and handled every bit of paperwork. Couldn't have asked for more.</p>" } },
+        "t_2": { "type": "_re-testimonial", "settings": { "author": "Marcus L.", "role": "Rented a city apartment", "color": "accent-4", "quote": "<p>Honest pricing, real photos and an agent who actually picked up the phone.</p>" } },
+        "t_3": { "type": "_re-testimonial", "settings": { "author": "Elena R.", "role": "Sold a family home", "color": "accent-1", "quote": "<p>Sold above asking in under a month. The staging advice alone was worth it, and every viewing was handled professionally.</p>" } },
+        "t_4": { "type": "_re-testimonial", "settings": { "author": "The Okafor family", "role": "First-time buyers", "color": "accent-2", "quote": "<p>As first-time buyers we had a hundred questions. They answered every single one.</p>" } }
+      },
+      "block_order": ["t_1", "t_2", "t_3", "t_4"]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,94 @@
+{%- assign rating = block.settings.rating -%}
+
+<li
+  class="re-testimonial"
+  style="--re-testimonial-bg: var(--re-{{ block.settings.color }});"
+  {{ block.shopify_attributes }}
+>
+  <figure class="re-testimonial__figure">
+    {%- if rating > 0 -%}
+      <div
+        class="re-testimonial__rating"
+        role="img"
+        aria-label="{{ 'real_estate.rating' | t: rating: rating }}"
+      >
+        {%- for i in (1..rating) -%}
+          {%- render 're-icon', name: 'star' -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <blockquote class="re-testimonial__quote">
+      {{- block.settings.quote -}}
+    </blockquote>
+
+    <figcaption class="re-testimonial__author">
+      {%- if block.settings.avatar != blank -%}
+        {{
+          block.settings.avatar
+          | image_url: width: 96
+          | image_tag: width: 48, height: 48, loading: 'lazy', alt: '', class: 're-testimonial__avatar'
+        }}
+      {%- endif -%}
+      <span>
+        <strong class="re-testimonial__name">{{ block.settings.author | escape }}</strong>
+        {%- if block.settings.role != blank -%}
+          <span class="re-testimonial__role">{{ block.settings.role | escape }}</span>
+        {%- endif -%}
+      </span>
+    </figcaption>
+  </figure>
+</li>
+
+{% schema %}
+{
+  "name": "Testimonial",
+  "tag": null,
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "quote",
+      "label": "Quote",
+      "default": "<p>They found us a home in two weeks and handled every bit of paperwork. Couldn't have asked for more.</p>"
+    },
+    {
+      "type": "text",
+      "id": "author",
+      "label": "Author",
+      "default": "Happy client"
+    },
+    {
+      "type": "text",
+      "id": "role",
+      "label": "Details",
+      "default": "Bought a 3-bed villa"
+    },
+    {
+      "type": "image_picker",
+      "id": "avatar",
+      "label": "Avatar"
+    },
+    {
+      "type": "range",
+      "id": "rating",
+      "label": "Star rating",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "select",
+      "id": "color",
+      "label": "Card color",
+      "options": [
+        { "value": "accent-1", "label": "Accent 1 (warm)" },
+        { "value": "accent-2", "label": "Accent 2 (calm)" },
+        { "value": "accent-3", "label": "Accent 3 (sky)" },
+        { "value": "accent-4", "label": "Accent 4 (sun)" }
+      ],
+      "default": "accent-3"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,137 @@
+{%- liquid
+  assign heading_tag = block.settings.tag
+-%}
+
+<div
+  class="re-expressive-heading re-expressive-heading--{{ block.settings.alignment }} spacing-style"
+  style="{% render 'spacing-style', settings: block.settings %}"
+  data-re-reveal
+  {{ block.shopify_attributes }}
+>
+  {%- if block.settings.eyebrow != blank -%}
+    <p class="re-eyebrow">{{ block.settings.eyebrow | escape }}</p>
+  {%- endif -%}
+  <{{ heading_tag }} class="re-heading {{ block.settings.size }}">
+    {%- render 're-expressive-text',
+      text: block.settings.heading,
+      image_1: block.settings.image_1,
+      image_2: block.settings.image_2
+    -%}
+  </{{ heading_tag }}>
+</div>
+
+{% stylesheet %}
+  .re-expressive-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .re-expressive-heading--center {
+    align-items: center;
+    text-align: center;
+  }
+
+  .re-expressive-heading--end {
+    align-items: flex-end;
+    text-align: end;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Expressive heading",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Type [img1] or [img2] to place a small image inside the heading. Italic words use the expressive accent font.",
+      "default": "Find your [img1] <em>dream</em> home"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_1",
+      "label": "Image for [img1]"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2",
+      "label": "Image for [img2]"
+    },
+    {
+      "type": "select",
+      "id": "size",
+      "label": "Size",
+      "options": [
+        { "value": "h1", "label": "Heading 1" },
+        { "value": "h2", "label": "Heading 2" },
+        { "value": "h3", "label": "Heading 3" },
+        { "value": "h4", "label": "Heading 4" }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "select",
+      "id": "tag",
+      "label": "HTML tag",
+      "info": "Use one h1 per page for SEO.",
+      "options": [
+        { "value": "h1", "label": "h1" },
+        { "value": "h2", "label": "h2" },
+        { "value": "h3", "label": "h3" },
+        { "value": "p", "label": "Paragraph" }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Alignment",
+      "options": [
+        { "value": "start", "label": "Start" },
+        { "value": "center", "label": "Center" },
+        { "value": "end", "label": "End" }
+      ],
+      "default": "start"
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Expressive heading",
+      "category": "Real estate"
+    }
+  ]
+}
+{% endschema %}

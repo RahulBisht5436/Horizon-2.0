@@ -1,0 +1,98 @@
+{%- doc -%}
+  Renders a property price. Handles "price on request", rent/lease periods, compact formats
+  (1.2M / 1.2 Cr) and optional price per area. Falls back to a normal product price when the
+  property metafields are empty, so it is safe for any product.
+
+  Reads: property.price_on_request, property.listing_type, property.rent_period, property.area
+
+  @param {product} product - The product
+  @param {boolean} [show_per_area] - Show price per area unit below the price (sale listings only)
+
+  @example
+  {% render 're-property-price', product: product, show_per_area: true %}
+{%- enddoc -%}
+
+{%- liquid
+  if product == blank
+    break
+  endif
+
+  assign meta = product.metafields.property
+  assign listing_type = meta.listing_type.value | downcase
+  assign is_rental = false
+  if listing_type == 'rent' or listing_type == 'lease'
+    assign is_rental = true
+  endif
+
+  if meta.price_on_request.value == true
+    echo '<span class="re-price re-price--on-request">'
+    echo 'real_estate.price.on_request' | t
+    echo '</span>'
+    break
+  endif
+
+  assign cents = product.price
+  assign symbol = cart.currency.symbol
+  assign unit_suffix = ''
+  assign divisor = 0
+
+  case settings.re_price_format
+    when 'compact_in'
+      if cents >= 1000000000
+        assign divisor = 1000000000.0
+        assign unit_suffix = ' Cr'
+      elsif cents >= 10000000
+        assign divisor = 10000000.0
+        assign unit_suffix = ' L'
+      endif
+    when 'compact_intl'
+      if cents >= 100000000
+        assign divisor = 100000000.0
+        assign unit_suffix = 'M'
+      elsif cents >= 100000
+        assign divisor = 100000.0
+        assign unit_suffix = 'K'
+      endif
+  endcase
+
+  if divisor > 0
+    assign compact_value = cents | divided_by: divisor | round: 2 | append: ''
+    assign compact_parts = compact_value | split: '.'
+    assign decimals = compact_parts[1] | default: ''
+    if decimals == '0' or decimals == '00' or decimals == ''
+      assign compact_value = compact_parts[0]
+    endif
+    assign formatted_price = symbol | append: compact_value | append: unit_suffix
+  else
+    assign formatted_price = cents | money_without_trailing_zeros
+  endif
+
+  assign period_suffix = ''
+  if is_rental
+    if meta.rent_period.value == 'year'
+      assign period_suffix = 'real_estate.price.per_year' | t
+    else
+      assign period_suffix = 'real_estate.price.per_month' | t
+    endif
+  endif
+
+  assign per_area = ''
+  assign area = meta.area.value | default: 0
+  if show_per_area and is_rental == false and area > 0
+    assign per_area_cents = cents | divided_by: area
+    assign unit_key = 'real_estate.units.' | append: settings.re_area_unit
+    assign unit_label = unit_key | t
+    assign per_area_money = per_area_cents | money_without_trailing_zeros
+    assign per_area = 'real_estate.price.per_area' | t: price: per_area_money, unit: unit_label
+  endif
+-%}
+
+<span class="re-price">
+  <span class="re-price__amount">{{ formatted_price }}</span>
+  {%- if period_suffix != blank -%}
+    <span class="re-price__suffix">{{ period_suffix }}</span>
+  {%- endif -%}
+</span>
+{%- if per_area != blank -%}
+  <span class="re-price__per-area">{{ per_area }}</span>
+{%- endif -%}

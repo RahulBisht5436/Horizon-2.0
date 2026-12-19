@@ -1,0 +1,57 @@
+{%- doc -%}
+  Shared section intro: eyebrow, expressive heading and supporting text, with an optional link.
+
+  @param {string} [eyebrow] - Small label above the heading
+  @param {string} [heading] - Inline rich text heading (supports [img1] / [img2] and <em>)
+  @param {image} [image_1] - Image for [img1]
+  @param {image} [image_2] - Image for [img2]
+  @param {string} [text] - Rich text below the heading
+  @param {string} [size] - 'h1' | 'h2' | 'h3'. Default: 'h2'
+  @param {string} [tag] - Heading element. Default: 'h2'
+  @param {string} [alignment] - 'start' | 'center'. Default: 'start'
+  @param {string} [link_label] - Optional link label shown next to the heading
+  @param {string} [link_url] - Optional link URL
+  @param {boolean} [eager] - Eager-load inline images
+
+  @example
+  {% render 're-section-heading', eyebrow: section.settings.eyebrow, heading: section.settings.heading %}
+{%- enddoc -%}
+
+{%- liquid
+  if eyebrow == blank and heading == blank and text == blank
+    break
+  endif
+
+  assign heading_size = size | default: 'h2'
+  assign heading_tag = tag | default: 'h2'
+  assign heading_alignment = alignment | default: 'start'
+-%}
+
+<div
+  class="re-section-heading re-section-heading--{{ heading_alignment }}{% if link_label != blank and link_url != blank %} re-section-heading--with-link{% endif %}"
+  data-re-reveal
+>
+  <div class="re-section-heading__content">
+    {%- if eyebrow != blank -%}
+      <p class="re-eyebrow">{{ eyebrow | escape }}</p>
+    {%- endif -%}
+    {%- if heading != blank -%}
+      <{{ heading_tag }} class="re-heading {{ heading_size }}">
+        {%- render 're-expressive-text', text: heading, image_1: image_1, image_2: image_2, eager: eager -%}
+      </{{ heading_tag }}>
+    {%- endif -%}
+    {%- if text != blank -%}
+      <div class="re-section-heading__text rte">{{ text }}</div>
+    {%- endif -%}
+  </div>
+
+  {%- if link_label != blank and link_url != blank -%}
+    <a
+      class="re-link-arrow"
+      href="{{ link_url }}"
+    >
+      <span>{{ link_label | escape }}</span>
+      {% render 're-icon', name: 'arrow-right' %}
+    </a>
+  {%- endif -%}
+</div>

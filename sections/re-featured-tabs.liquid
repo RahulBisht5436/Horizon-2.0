@@ -1,0 +1,378 @@
+<script
+  src="{{ 're-scroller.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+
+{%- liquid
+  assign tab_blocks = section.blocks | where: 'type', '_re-property-tab'
+  assign per_tab = section.settings.products_per_tab
+  assign use_tabs = false
+  assign wrapper_tag = 'div'
+  if tab_blocks.size > 1
+    assign use_tabs = true
+    assign wrapper_tag = 're-tabs-component'
+  endif
+  assign tablist_label = section.settings.heading | strip_html | escape
+
+  assign view_all_label = section.settings.view_all_label
+  if view_all_label == blank
+    assign view_all_label = 'real_estate.view_all' | t
+  endif
+-%}
+
+{%- if use_tabs -%}
+  <script
+    src="{{ 're-tabs.js' | asset_url }}"
+    type="module"
+    fetchpriority="low"
+  ></script>
+{%- endif -%}
+
+{%- capture children -%}
+  <{{ wrapper_tag }} class="re-section__inner re-featured">
+  <div class="re-featured__header">
+    {% render 're-section-heading',
+      eyebrow: section.settings.eyebrow,
+      heading: section.settings.heading,
+      image_1: section.settings.heading_image_1
+    %}
+
+    {%- if use_tabs -%}
+      <div
+        class="re-featured__tabs"
+        role="tablist"
+        aria-label="{{ tablist_label }}"
+      >
+        {%- for tab in tab_blocks -%}
+          <button
+            type="button"
+            class="re-featured__tab"
+            role="tab"
+            id="ReTab-{{ section.id }}-{{ forloop.index }}"
+            aria-controls="ReTabPanel-{{ section.id }}-{{ forloop.index }}"
+            aria-selected="{{ forloop.first }}"
+            tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+            ref="tabs[]"
+            on:click="/select"
+            on:keydown="/onKeydown"
+            {{ tab.shopify_attributes }}
+          >
+            {{- tab.settings.label | escape -}}
+          </button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+
+  {%- for tab in tab_blocks -%}
+    {%- assign collection = tab.settings.collection -%}
+    <div
+      class="re-featured__panel"
+      {% if use_tabs %}
+        role="tabpanel"
+        id="ReTabPanel-{{ section.id }}-{{ forloop.index }}"
+        aria-labelledby="ReTab-{{ section.id }}-{{ forloop.index }}"
+        ref="panels[]"
+        {% unless forloop.first %}
+          hidden
+        {% endunless %}
+      {% else %}
+        {{ tab.shopify_attributes }}
+      {% endif %}
+    >
+      <re-scroller-component class="re-scroller">
+        <div
+          class="re-scroller__track re-featured__track"
+          ref="track"
+          data-re-reveal
+        >
+          {%- for i in (1..per_tab) -%}
+            {%- liquid
+              assign product = null
+              if collection != blank
+                assign product = collection.products[forloop.index0]
+                if product == blank
+                  break
+                endif
+              endif
+            -%}
+            <div class="re-featured__item">
+              {% content_for 'block', type: '_product-card', id: 'static-product-card', closest.product: product %}
+            </div>
+          {%- endfor -%}
+        </div>
+
+        <div class="re-scroller__controls">
+          <button
+            type="button"
+            class="re-scroller__button"
+            ref="previous"
+            on:click="/previous"
+            aria-label="{{ 'real_estate.scroll_previous' | t }}"
+            hidden
+          >
+            {% render 're-icon', name: 'chevron-left' %}
+          </button>
+          <button
+            type="button"
+            class="re-scroller__button"
+            ref="next"
+            on:click="/next"
+            aria-label="{{ 'real_estate.scroll_next' | t }}"
+            hidden
+          >
+            {% render 're-icon', name: 'chevron-right' %}
+          </button>
+        </div>
+      </re-scroller-component>
+
+      {%- if section.settings.show_view_all and collection != blank -%}
+        <div class="re-featured__footer">
+          <a
+            class="button button-secondary"
+            href="{{ collection.url }}"
+          >
+            {{- view_all_label | escape -}}
+            <span class="visually-hidden"> — {{ collection.title | escape }}</span>
+          </a>
+        </div>
+      {%- endif -%}
+    </div>
+  {%- endfor -%}
+  </{{ wrapper_tag }}>
+{%- endcapture -%}
+
+{% render 're-section', section: section, children: children, class: 're-featured-section' %}
+
+{% stylesheet %}
+  .re-featured__header {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    @media screen and (min-width: 990px) {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
+
+  .re-featured__tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    border-radius: var(--re-radius-pill);
+    background: rgb(var(--color-foreground-rgb) / 0.06);
+    align-self: flex-start;
+
+    @media screen and (min-width: 990px) {
+      align-self: auto;
+    }
+  }
+
+  .re-featured__tab {
+    padding: 10px 20px;
+    border: 0;
+    border-radius: var(--re-radius-pill);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .re-featured__tab[aria-selected='true'] {
+    background: var(--color-foreground);
+    color: var(--color-background);
+  }
+
+  .re-featured__tab:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .re-featured__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .re-featured__panel[hidden] {
+    display: none;
+  }
+
+  .re-featured__track {
+    --re-scroller-item-width: 82%;
+    --re-scroller-gap: 16px;
+
+    @media screen and (min-width: 750px) {
+      --re-scroller-item-width: calc((100% - var(--re-scroller-gap)) / 2);
+    }
+
+    @media screen and (min-width: 990px) {
+      --re-scroller-gap: 24px;
+      --re-scroller-item-width: calc((100% - var(--re-scroller-gap) * 2) / 3);
+    }
+  }
+
+  .re-featured__item {
+    min-width: 0;
+  }
+
+  .re-featured__footer {
+    display: flex;
+    justify-content: center;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Featured properties",
+  "blocks": [
+    {
+      "type": "_re-property-tab"
+    }
+  ],
+  "max_blocks": 5,
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Add one Property tab per collection. Customize the card under the Product card block."
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Fresh on the market"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Type [img1] to place a small image inside the heading.",
+      "default": "Featured <em>properties</em>"
+    },
+    {
+      "type": "image_picker",
+      "id": "heading_image_1",
+      "label": "Image for [img1]"
+    },
+    {
+      "type": "range",
+      "id": "products_per_tab",
+      "label": "Properties per tab",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show view all button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "View all label",
+      "default": "View all properties",
+      "visible_if": "{{ section.settings.show_view_all }}"
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "alpha": true
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured properties",
+      "category": "Real estate",
+      "blocks": {
+        "tab_sale": {
+          "type": "_re-property-tab",
+          "settings": { "label": "For sale" }
+        },
+        "tab_rent": {
+          "type": "_re-property-tab",
+          "settings": { "label": "For rent" }
+        },
+        "static-product-card": {
+          "type": "_product-card",
+          "name": "Property card",
+          "static": true,
+          "settings": {
+            "product_card_gap": 10,
+            "background_color": "#FFFFFF",
+            "border_radius": 24,
+            "padding-block-start": 10,
+            "padding-block-end": 18,
+            "padding-inline-start": 10,
+            "padding-inline-end": 10
+          },
+          "blocks": {
+            "gallery": {
+              "type": "_product-card-gallery",
+              "settings": {
+                "image_ratio": "landscape",
+                "border_radius": 18
+              }
+            },
+            "details": {
+              "type": "_re-property-details",
+              "settings": {
+                "padding-inline-start": 6,
+                "padding-inline-end": 6
+              }
+            },
+            "title": {
+              "type": "product-title",
+              "settings": {
+                "type_preset": "h5",
+                "padding-inline-start": 6,
+                "padding-inline-end": 6
+              }
+            }
+          },
+          "block_order": ["gallery", "title", "details"]
+        }
+      },
+      "block_order": ["tab_sale", "tab_rent"]
+    }
+  ]
+}
+{% endschema %}

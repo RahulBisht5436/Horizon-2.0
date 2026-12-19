@@ -2117,5 +2117,129 @@
         "default": "equal-width-buttons"
       }
     ]
+  },
+  {
+    "name": "Real estate",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Brand accents"
+      },
+      {
+        "type": "paragraph",
+        "content": "Accent colors are used for decorative shapes, stickers and card backgrounds. Keep text on top of them readable (AA contrast)."
+      },
+      {
+        "type": "color",
+        "id": "re_accent_1",
+        "label": "Accent 1 (warm)",
+        "default": "#F4A08A"
+      },
+      {
+        "type": "color",
+        "id": "re_accent_2",
+        "label": "Accent 2 (calm)",
+        "default": "#B9D3B0"
+      },
+      {
+        "type": "color",
+        "id": "re_accent_3",
+        "label": "Accent 3 (sky)",
+        "default": "#C7DDF0"
+      },
+      {
+        "type": "color",
+        "id": "re_accent_4",
+        "label": "Accent 4 (sun)",
+        "default": "#F7D98B"
+      },
+      {
+        "type": "color",
+        "id": "re_dark",
+        "label": "Dark surface",
+        "default": "#1D2B3A"
+      },
+      {
+        "type": "font_picker",
+        "id": "re_serif_font",
+        "label": "Expressive accent font",
+        "info": "Used for italic words in expressive headings. An italic serif works best.",
+        "default": "playfair_display_i4"
+      },
+      {
+        "type": "checkbox",
+        "id": "re_animations",
+        "label": "Enable scroll reveal animations",
+        "info": "Always disabled for visitors who prefer reduced motion.",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "Listings"
+      },
+      {
+        "type": "select",
+        "id": "re_area_unit",
+        "label": "Area unit",
+        "options": [
+          {
+            "value": "sqft",
+            "label": "Square feet"
+          },
+          {
+            "value": "sqm",
+            "label": "Square meters"
+          }
+        ],
+        "default": "sqft"
+      },
+      {
+        "type": "select",
+        "id": "re_price_format",
+        "label": "Price format",
+        "options": [
+          {
+            "value": "standard",
+            "label": "Standard (store currency format)"
+          },
+          {
+            "value": "compact_intl",
+            "label": "Compact (1.2M, 850K)"
+          },
+          {
+            "value": "compact_in",
+            "label": "Compact Indian (1.2 Cr, 85 L)"
+          }
+        ],
+        "default": "standard"
+      },
+      {
+        "type": "checkbox",
+        "id": "re_show_price_per_area",
+        "label": "Show price per area on property cards",
+        "default": false
+      },
+      {
+        "type": "header",
+        "content": "Contact"
+      },
+      {
+        "type": "text",
+        "id": "re_phone",
+        "label": "Phone number",
+        "info": "International format, e.g. +1 555 010 0000"
+      },
+      {
+        "type": "text",
+        "id": "re_whatsapp",
+        "label": "WhatsApp number",
+        "info": "International format with country code. Leave empty to hide WhatsApp buttons."
+      },
+      {
+        "type": "text",
+        "id": "re_email",
+        "label": "Enquiry email"
+      }
+    ]
   }
 ]

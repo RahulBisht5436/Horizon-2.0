@@ -1,0 +1,46 @@
+<li
+  class="re-trust__item"
+  {{ block.shopify_attributes }}
+>
+  {%- if block.settings.icon != 'none' -%}
+    {% render 're-icon', name: block.settings.icon, class: 're-trust__icon' %}
+  {%- endif -%}
+  <span>{{ block.settings.text | escape }}</span>
+</li>
+
+{% schema %}
+{
+  "name": "Trust item",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "Icon",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "shield", "label": "Shield" },
+        { "value": "percent", "label": "Percent" },
+        { "value": "key", "label": "Key" },
+        { "value": "document", "label": "Document" },
+        { "value": "home", "label": "Home" },
+        { "value": "building", "label": "Building" },
+        { "value": "users", "label": "People" },
+        { "value": "check", "label": "Check" },
+        { "value": "star", "label": "Star" },
+        { "value": "tag", "label": "Price tag" },
+        { "value": "calendar", "label": "Calendar" },
+        { "value": "sparkle", "label": "Sparkle" },
+        { "value": "phone", "label": "Phone" }
+      ],
+      "default": "shield"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "Verified listings"
+    }
+  ]
+}
+{% endschema %}

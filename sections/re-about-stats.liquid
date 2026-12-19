@@ -1,0 +1,301 @@
+{%- capture children -%}
+  <div class="re-about re-about--media-{{ section.settings.media_position }}">
+    <div class="re-about__media">
+      <div
+        class="re-about__collage"
+        data-re-reveal
+      >
+        {% render 're-shape', shape: 'blob', color: section.settings.shape_color, class: 're-about__shape' %}
+        <div class="re-about__image re-about__image--primary">
+          {%- if section.settings.image_1 != blank -%}
+            {{
+              section.settings.image_1
+              | image_url: width: 1200
+              | image_tag: widths: '400, 600, 800, 1000, 1200', sizes: '(min-width: 990px) 35vw, 80vw', loading: 'lazy'
+            }}
+          {%- else -%}
+            {{ 'lifestyle-1' | placeholder_svg_tag: 're-about__placeholder' }}
+          {%- endif -%}
+        </div>
+        <div class="re-about__image re-about__image--secondary">
+          {%- if section.settings.image_2 != blank -%}
+            {{
+              section.settings.image_2
+              | image_url: width: 800
+              | image_tag: widths: '300, 450, 600, 800', sizes: '(min-width: 990px) 18vw, 40vw', loading: 'lazy'
+            }}
+          {%- else -%}
+            {{ 'lifestyle-2' | placeholder_svg_tag: 're-about__placeholder' }}
+          {%- endif -%}
+        </div>
+        {%- if section.settings.sticker_text != blank -%}
+          <div class="re-about__sticker">
+            {% render 're-sticker',
+              text: section.settings.sticker_text,
+              style: 'circle',
+              color: section.settings.sticker_color,
+              rotate: -10
+            %}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="re-about__content">
+      {% render 're-section-heading',
+        eyebrow: section.settings.eyebrow,
+        heading: section.settings.heading,
+        image_1: section.settings.heading_image_1,
+        text: section.settings.text
+      %}
+
+      <div
+        class="re-stats re-about__stats"
+        data-re-reveal
+      >
+        {%- content_for 'blocks' -%}
+      </div>
+
+      {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
+        <a
+          class="button"
+          href="{{ section.settings.button_link }}"
+        >
+          {{- section.settings.button_label | escape -}}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endcapture -%}
+
+{% render 're-section', section: section, children: children, class: 're-about-section' %}
+
+{% stylesheet %}
+  .re-about {
+    display: grid;
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+
+    @media screen and (min-width: 990px) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  .re-about--media-end .re-about__media {
+    @media screen and (min-width: 990px) {
+      order: 2;
+    }
+  }
+
+  .re-about__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 32px;
+  }
+
+  .re-about__stats {
+    width: 100%;
+    padding-block-start: 24px;
+    border-top: 1px solid rgb(var(--color-foreground-rgb) / 0.12);
+  }
+
+  .re-about__collage {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 1;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .re-about__shape {
+    position: absolute;
+    z-index: -1;
+    inset: 6%;
+    width: 88%;
+    height: 88%;
+  }
+
+  .re-about__image {
+    position: absolute;
+    overflow: hidden;
+    background: rgb(var(--color-foreground-rgb) / 0.06);
+
+    img,
+    svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  }
+
+  .re-about__image--primary {
+    inset: 4% 26% 14% 4%;
+    border-radius: 200px 200px var(--re-radius-lg) var(--re-radius-lg);
+  }
+
+  .re-about__image--secondary {
+    inset: 46% 2% 2% 52%;
+    border-radius: 50%;
+    border: 6px solid var(--color-background);
+  }
+
+  .re-about__placeholder {
+    opacity: 0.5;
+  }
+
+  .re-about__sticker {
+    position: absolute;
+    inset: 2% 4% auto auto;
+    z-index: 1;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "About with stats",
+  "blocks": [
+    {
+      "type": "_re-stat"
+    }
+  ],
+  "max_blocks": 4,
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "About us"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Type [img1] to place a small image inside the heading.",
+      "default": "We've helped families <em>move in</em> for 15 years"
+    },
+    {
+      "type": "image_picker",
+      "id": "heading_image_1",
+      "label": "Image for [img1]"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Local experts, transparent pricing and a team that handles the paperwork so you can focus on the keys.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Our story"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_1",
+      "label": "Main image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2",
+      "label": "Secondary image"
+    },
+    {
+      "type": "select",
+      "id": "media_position",
+      "label": "Media position on desktop",
+      "options": [
+        { "value": "start", "label": "Left" },
+        { "value": "end", "label": "Right" }
+      ],
+      "default": "start"
+    },
+    {
+      "type": "select",
+      "id": "shape_color",
+      "label": "Shape color",
+      "options": [
+        { "value": "accent-1", "label": "Accent 1 (warm)" },
+        { "value": "accent-2", "label": "Accent 2 (calm)" },
+        { "value": "accent-3", "label": "Accent 3 (sky)" },
+        { "value": "accent-4", "label": "Accent 4 (sun)" }
+      ],
+      "default": "accent-2"
+    },
+    {
+      "type": "text",
+      "id": "sticker_text",
+      "label": "Sticker text",
+      "default": "Since 2010"
+    },
+    {
+      "type": "select",
+      "id": "sticker_color",
+      "label": "Sticker color",
+      "options": [
+        { "value": "accent-1", "label": "Accent 1 (warm)" },
+        { "value": "accent-2", "label": "Accent 2 (calm)" },
+        { "value": "accent-3", "label": "Accent 3 (sky)" },
+        { "value": "accent-4", "label": "Accent 4 (sun)" }
+      ],
+      "default": "accent-4"
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "alpha": true
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "About with stats",
+      "category": "Real estate",
+      "blocks": {
+        "stat_1": { "type": "_re-stat", "settings": { "value": 1200, "suffix": "+", "label": "Homes sold" } },
+        "stat_2": { "type": "_re-stat", "settings": { "value": 15, "suffix": "yrs", "label": "Local experience" } },
+        "stat_3": { "type": "_re-stat", "settings": { "value": 98, "suffix": "%", "label": "Happy clients" } }
+      },
+      "block_order": ["stat_1", "stat_2", "stat_3"]
+    }
+  ]
+}
+{% endschema %}

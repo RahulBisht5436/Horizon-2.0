@@ -1,0 +1,288 @@
+{%- capture children -%}
+  <div class="re-section__inner">
+    {% render 're-section-heading',
+      eyebrow: section.settings.eyebrow,
+      heading: section.settings.heading,
+      image_1: section.settings.heading_image_1,
+      text: section.settings.text,
+      link_label: section.settings.link_label,
+      link_url: section.settings.link_url
+    %}
+
+    <div
+      class="re-bento"
+      data-re-reveal
+    >
+      {%- content_for 'blocks' -%}
+    </div>
+  </div>
+{%- endcapture -%}
+
+{% render 're-section', section: section, children: children, class: 're-bento-section' %}
+
+{% stylesheet %}
+  .re-bento {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 200px;
+    grid-auto-flow: row dense;
+    gap: 12px;
+
+    @media screen and (min-width: 990px) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: 240px;
+      gap: 16px;
+    }
+  }
+
+  .re-bento-card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20px;
+    border-radius: var(--re-radius-lg);
+    background: var(--re-card-bg);
+    color: var(--re-dark);
+    overflow: hidden;
+    transition:
+      transform 0.35s var(--re-ease-out),
+      box-shadow 0.35s var(--re-ease-out);
+  }
+
+  .re-bento-card:has(.re-bento-card__link) {
+    cursor: pointer;
+  }
+
+  .re-bento-card:has(.re-bento-card__link:hover),
+  .re-bento-card:has(.re-bento-card__link:focus-visible) {
+    transform: translateY(-4px);
+    box-shadow: var(--re-shadow-lift);
+  }
+
+  .re-bento-card--wide,
+  .re-bento-card--large {
+    grid-column: span 2;
+  }
+
+  .re-bento-card--tall,
+  .re-bento-card--large {
+    grid-row: span 2;
+  }
+
+  .re-bento-card__content {
+    position: relative;
+    z-index: 2;
+    max-width: 75%;
+  }
+
+  .re-bento-card__title {
+    margin: 0;
+    color: inherit;
+  }
+
+  .re-bento-card__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Whole card is clickable via the heading link. */
+  .re-bento-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+  }
+
+  .re-bento-card__link:focus-visible {
+    outline: none;
+  }
+
+  .re-bento-card:has(.re-bento-card__link:focus-visible) {
+    outline: 2px solid var(--re-dark);
+    outline-offset: 3px;
+  }
+
+  .re-bento-card__count {
+    margin: 6px 0 0;
+    font-size: 0.9375rem;
+    opacity: 0.8;
+  }
+
+  .re-bento-card__arrow {
+    position: absolute;
+    inset: 16px 16px auto auto;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--re-dark);
+    transition: transform 0.35s var(--re-ease-out);
+  }
+
+  .re-bento-card:has(.re-bento-card__link:hover) .re-bento-card__arrow {
+    transform: rotate(-45deg);
+  }
+
+  .re-bento-card__shape {
+    position: absolute;
+    z-index: 0;
+    width: 70%;
+    height: auto;
+    aspect-ratio: 1;
+    inset: auto -12% -18% auto;
+  }
+
+  .re-bento-card__shape.re-shape--arch {
+    aspect-ratio: 5 / 6;
+  }
+
+  .re-bento-card__media {
+    position: absolute;
+    z-index: 1;
+    inset: 30% 0 0 25%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+
+  .re-bento-card--wide .re-bento-card__media {
+    inset: 10% 0 0 45%;
+  }
+
+  .re-bento-card--large .re-bento-card__media {
+    inset: 25% 0 0 15%;
+  }
+
+  .re-bento-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: bottom right;
+    transition: transform 0.5s var(--re-ease-out);
+  }
+
+  .re-bento-card:has(.re-bento-card__link:hover) .re-bento-card__image {
+    transform: scale(1.04);
+  }
+
+  .re-bento-card__placeholder {
+    opacity: 0.35;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Bento categories",
+  "blocks": [
+    {
+      "type": "_re-bento-card"
+    }
+  ],
+  "max_blocks": 8,
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Browse by type"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Type [img1] to place a small image inside the heading.",
+      "default": "Homes for <em>every</em> chapter"
+    },
+    {
+      "type": "image_picker",
+      "id": "heading_image_1",
+      "label": "Image for [img1]"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label",
+      "default": "All properties"
+    },
+    {
+      "type": "url",
+      "id": "link_url",
+      "label": "Link",
+      "default": "shopify://collections/all"
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "paragraph",
+      "content": "Tip: combine one Large card with Small, Wide and Tall cards for an asymmetric grid. Grid gaps fill automatically."
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "alpha": true
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bento categories",
+      "category": "Real estate",
+      "blocks": {
+        "villas": {
+          "type": "_re-bento-card",
+          "settings": { "title": "Villas", "size": "large", "background": "accent-3", "shape": "arch", "shape_color": "accent-4", "show_count": true }
+        },
+        "apartments": {
+          "type": "_re-bento-card",
+          "settings": { "title": "Apartments", "size": "wide", "background": "accent-1", "shape": "circle", "shape_color": "accent-4", "show_count": true }
+        },
+        "plots": {
+          "type": "_re-bento-card",
+          "settings": { "title": "Plots", "size": "small", "background": "accent-4", "shape": "blob", "shape_color": "accent-2", "show_count": true }
+        },
+        "commercial": {
+          "type": "_re-bento-card",
+          "settings": { "title": "Commercial", "size": "small", "background": "accent-2", "shape": "quarter", "shape_color": "accent-3", "show_count": true }
+        }
+      },
+      "block_order": ["villas", "apartments", "plots", "commercial"]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,42 @@
+{%- doc -%}
+  A single statistic ("1,200+ homes sold"). The final value is rendered server-side; re-reveal.js
+  counts up to it when the parent `[data-re-reveal]` element scrolls into view.
+
+  @param {block} block - A `_re-stat` block
+
+  @example
+  {% render 're-stat', block: block %}
+{%- enddoc -%}
+
+{%- liquid
+  assign value = block.settings.value | default: 0
+  assign value_string = value | append: ''
+  assign decimals = 0
+  if value_string contains '.'
+    assign decimal_part = value_string | split: '.' | last
+    assign decimals = decimal_part.size
+  endif
+-%}
+
+<div
+  class="re-stat"
+  {{ block.shopify_attributes }}
+>
+  <p class="re-stat__value">
+    {%- if block.settings.prefix != blank -%}
+      <span class="re-stat__affix">{{ block.settings.prefix | escape }}</span>
+    {%- endif -%}
+    <span
+      data-re-count-to="{{ value }}"
+      data-re-count-decimals="{{ decimals }}"
+    >
+      {{- value -}}
+    </span>
+    {%- if block.settings.suffix != blank -%}
+      <span class="re-stat__affix">{{ block.settings.suffix | escape }}</span>
+    {%- endif -%}
+  </p>
+  {%- if block.settings.label != blank -%}
+    <p class="re-stat__label">{{ block.settings.label | escape }}</p>
+  {%- endif -%}
+</div>

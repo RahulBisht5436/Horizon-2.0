@@ -1,0 +1,35 @@
+{%- comment -%} Rendered by sections/re-hero-search.liquid, which reads these settings directly. {%- endcomment -%}
+
+{% schema %}
+{
+  "name": "Search tab",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "Buy"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection",
+      "info": "Searches without a location go to this collection with the selected filters applied."
+    },
+    {
+      "type": "select",
+      "id": "listing_type",
+      "label": "Listing type filter",
+      "info": "Applied when visitors search by location. Must match the property.listing_type metafield values.",
+      "options": [
+        { "value": "", "label": "None" },
+        { "value": "Sale", "label": "Sale" },
+        { "value": "Rent", "label": "Rent" },
+        { "value": "Lease", "label": "Lease" }
+      ],
+      "default": ""
+    }
+  ]
+}
+{% endschema %}

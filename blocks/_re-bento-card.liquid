@@ -1,0 +1,172 @@
+{%- liquid
+  assign collection = block.settings.collection
+  assign title = block.settings.title
+  if title == blank and collection != blank
+    assign title = collection.title
+  endif
+
+  assign url = block.settings.link
+  if url == blank and collection != blank
+    assign url = collection.url
+  endif
+
+  assign image = block.settings.image
+  if image == blank and collection != blank
+    assign image = collection.image
+  endif
+
+  case block.settings.size
+    when 'large'
+      assign image_sizes = '(min-width: 990px) 50vw, 100vw'
+    when 'wide'
+      assign image_sizes = '(min-width: 990px) 25vw, 50vw'
+    else
+      assign image_sizes = '(min-width: 990px) 20vw, 50vw'
+  endcase
+-%}
+
+<div
+  class="re-bento-card re-bento-card--{{ block.settings.size }}"
+  style="--re-card-bg: var(--re-{{ block.settings.background }});"
+  {{ block.shopify_attributes }}
+>
+  {% render 're-shape', shape: block.settings.shape, color: block.settings.shape_color, class: 're-bento-card__shape' %}
+
+  <div class="re-bento-card__content">
+    {%- if title != blank -%}
+      <h3 class="re-bento-card__title h4">
+        {%- if url != blank -%}
+          <a
+            class="re-bento-card__link"
+            href="{{ url }}"
+          >
+            {{- title | escape -}}
+          </a>
+        {%- else -%}
+          {{- title | escape -}}
+        {%- endif -%}
+      </h3>
+    {%- endif -%}
+
+    {%- if block.settings.show_count and collection != blank -%}
+      <p class="re-bento-card__count">{{ 'real_estate.properties_count' | t: count: collection.products_count }}</p>
+    {%- elsif block.settings.description != blank -%}
+      <p class="re-bento-card__count">{{ block.settings.description | escape }}</p>
+    {%- endif -%}
+  </div>
+
+  {%- if url != blank -%}
+    <span
+      class="re-bento-card__arrow"
+      aria-hidden="true"
+    >
+      {%- render 're-icon', name: 'arrow-right' -%}
+    </span>
+  {%- endif -%}
+
+  <div class="re-bento-card__media">
+    {%- if image != blank -%}
+      {{
+        image
+        | image_url: width: 1200
+        | image_tag: widths: '300, 450, 600, 800, 1000, 1200', sizes: image_sizes, loading: 'lazy', alt: '', class: 're-bento-card__image'
+      }}
+    {%- else -%}
+      {{ 'image' | placeholder_svg_tag: 're-bento-card__image re-bento-card__placeholder' }}
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Category card",
+  "tag": null,
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "info": "Defaults to the collection title."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_count",
+      "label": "Show number of properties",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "description",
+      "label": "Short description",
+      "info": "Shown when the property count is hidden or no collection is selected."
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link",
+      "info": "Defaults to the collection page."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Cut-out image",
+      "info": "Transparent PNG or WebP. Defaults to the collection image."
+    },
+    {
+      "type": "select",
+      "id": "size",
+      "label": "Card size",
+      "options": [
+        { "value": "small", "label": "Small (1 × 1)" },
+        { "value": "wide", "label": "Wide (2 × 1)" },
+        { "value": "tall", "label": "Tall (1 × 2)" },
+        { "value": "large", "label": "Large (2 × 2)" }
+      ],
+      "default": "small"
+    },
+    {
+      "type": "select",
+      "id": "background",
+      "label": "Card color",
+      "options": [
+        { "value": "accent-1", "label": "Accent 1 (warm)" },
+        { "value": "accent-2", "label": "Accent 2 (calm)" },
+        { "value": "accent-3", "label": "Accent 3 (sky)" },
+        { "value": "accent-4", "label": "Accent 4 (sun)" }
+      ],
+      "default": "accent-3"
+    },
+    {
+      "type": "select",
+      "id": "shape",
+      "label": "Decorative shape",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "circle", "label": "Circle" },
+        { "value": "arch", "label": "Arch" },
+        { "value": "blob", "label": "Blob" },
+        { "value": "quarter", "label": "Quarter circle" }
+      ],
+      "default": "circle"
+    },
+    {
+      "type": "select",
+      "id": "shape_color",
+      "label": "Shape color",
+      "options": [
+        { "value": "accent-1", "label": "Accent 1 (warm)" },
+        { "value": "accent-2", "label": "Accent 2 (calm)" },
+        { "value": "accent-3", "label": "Accent 3 (sky)" },
+        { "value": "accent-4", "label": "Accent 4 (sun)" }
+      ],
+      "default": "accent-4",
+      "visible_if": "{{ block.settings.shape != 'none' }}"
+    }
+  ]
+}
+{% endschema %}

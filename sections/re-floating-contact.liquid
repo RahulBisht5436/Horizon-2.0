@@ -1,0 +1,192 @@
+{%- liquid
+  capture tel
+    render 're-sanitize-phone', phone: settings.re_phone, keep_plus: true
+  endcapture
+  capture whatsapp
+    render 're-sanitize-phone', phone: settings.re_whatsapp
+  endcapture
+  assign email = settings.re_email | strip
+
+  assign show_call = false
+  if section.settings.show_call and tel != blank
+    assign show_call = true
+  endif
+  assign show_whatsapp = false
+  if section.settings.show_whatsapp and whatsapp != blank
+    assign show_whatsapp = true
+  endif
+  assign show_email = false
+  if section.settings.show_email and email contains '@'
+    assign show_email = true
+  endif
+
+  assign whatsapp_url = 'https://wa.me/' | append: whatsapp
+  if section.settings.whatsapp_message != blank
+    assign message = section.settings.whatsapp_message | url_encode
+    assign whatsapp_url = 'https://wa.me/' | append: whatsapp | append: '?text=' | append: message
+  endif
+-%}
+
+{%- if show_call or show_whatsapp or show_email -%}
+  <div
+    class="re-float re-float--{{ section.settings.position }}"
+    role="group"
+    aria-label="{{ 'real_estate.contact.group_label' | t }}"
+  >
+    {%- if show_whatsapp -%}
+      <a
+        class="re-float__button re-float__button--whatsapp"
+        href="{{ whatsapp_url }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="{{ 'real_estate.contact.whatsapp' | t }}"
+      >
+        {%- render 're-icon', name: 'whatsapp' -%}
+      </a>
+    {%- endif -%}
+    {%- if show_call -%}
+      <a
+        class="re-float__button"
+        href="tel:{{ tel }}"
+        aria-label="{{ 'real_estate.contact.call' | t }}"
+      >
+        {%- render 're-icon', name: 'phone' -%}
+      </a>
+    {%- endif -%}
+    {%- if show_email -%}
+      <a
+        class="re-float__button"
+        href="mailto:{{ email | url_encode | replace: '%40', '@' }}"
+        aria-label="{{ 'real_estate.contact.email' | t }}"
+      >
+        {%- render 're-icon', name: 'mail' -%}
+      </a>
+    {%- endif -%}
+  </div>
+{%- elsif request.design_mode -%}
+  <p class="re-float re-float--{{ section.settings.position }} re-float__notice">
+    Add a phone, WhatsApp number or email in Theme settings &gt; Real estate to show contact buttons.
+  </p>
+{%- endif -%}
+
+{% stylesheet %}
+  .re-float {
+    position: fixed;
+    z-index: 20;
+    inset-block-end: max(16px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+  }
+
+  .re-float--right {
+    inset-inline-end: 16px;
+  }
+
+  .re-float--left {
+    inset-inline-start: 16px;
+  }
+
+  .re-float__button {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--re-dark);
+    color: #fff;
+    box-shadow: var(--re-shadow-lift);
+    transition: transform 0.2s var(--re-ease-out);
+
+    &:hover {
+      transform: translateY(-2px) scale(1.04);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--re-dark);
+      outline-offset: 3px;
+    }
+
+    .re-icon {
+      width: 24px;
+      height: 24px;
+    }
+  }
+
+  .re-float__button--whatsapp {
+    background: #25d366;
+    color: #0b3d1f;
+  }
+
+  .re-float__notice {
+    max-width: 240px;
+    padding: 12px 14px;
+    border-radius: var(--re-radius-sm);
+    background: var(--re-dark);
+    color: #fff;
+    font-size: 0.8125rem;
+  }
+
+  @media print {
+    .re-float {
+      display: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Floating contact",
+  "class": "re-float-section",
+  "enabled_on": {
+    "groups": ["footer"]
+  },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Uses the phone, WhatsApp and email from Theme settings > Real estate."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_whatsapp",
+      "label": "Show WhatsApp",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "whatsapp_message",
+      "label": "WhatsApp pre-filled message",
+      "default": "Hi! I'm interested in a property on your website."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_call",
+      "label": "Show call",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_email",
+      "label": "Show email",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "position",
+      "label": "Position",
+      "options": [
+        { "value": "right", "label": "Right" },
+        { "value": "left", "label": "Left" }
+      ],
+      "default": "right"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Floating contact",
+      "category": "Real estate"
+    }
+  ]
+}
+{% endschema %}

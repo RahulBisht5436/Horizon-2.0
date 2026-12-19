@@ -1,0 +1,188 @@
+{%- capture children -%}
+  <div class="re-section__inner">
+    {% render 're-section-heading',
+      eyebrow: section.settings.eyebrow,
+      heading: section.settings.heading,
+      image_1: section.settings.heading_image_1,
+      text: section.settings.text,
+      alignment: 'center'
+    %}
+
+    <ol
+      class="re-steps"
+      role="list"
+      data-re-reveal
+    >
+      {%- content_for 'blocks' -%}
+    </ol>
+  </div>
+{%- endcapture -%}
+
+{% render 're-section', section: section, children: children, class: 're-steps-section' %}
+
+{% stylesheet %}
+  .re-steps {
+    counter-reset: re-step;
+    display: grid;
+    gap: 32px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media screen and (min-width: 750px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media screen and (min-width: 990px) {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-template-columns: none;
+    }
+  }
+
+  .re-step {
+    counter-increment: re-step;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+  }
+
+  .re-step__marker {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+  }
+
+  /* Dashed connector between steps on desktop. */
+  .re-step:not(:last-child) .re-step__marker::after {
+    @media screen and (min-width: 990px) {
+      content: '';
+      position: absolute;
+      inset: 50% calc(-50% + 40px) auto calc(50% + 40px);
+      border-top: 2px dashed rgb(var(--color-foreground-rgb) / 0.25);
+    }
+  }
+
+  .re-step .re-icon-badge {
+    position: relative;
+    width: 72px;
+    height: 72px;
+
+    .re-icon {
+      width: 30px;
+      height: 30px;
+    }
+  }
+
+  .re-step .re-icon-badge::before {
+    content: counter(re-step);
+    position: absolute;
+    inset: -4px -4px auto auto;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--re-dark);
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+
+  .re-step__title {
+    margin: 0;
+  }
+
+  .re-step__text {
+    margin: 0;
+    max-width: 18rem;
+    color: var(--color-foreground-muted, currentColor);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "How it works",
+  "blocks": [
+    {
+      "type": "_re-step"
+    }
+  ],
+  "max_blocks": 5,
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "How it works"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Type [img1] to place a small image inside the heading.",
+      "default": "From first click to <em>front door</em>"
+    },
+    {
+      "type": "image_picker",
+      "id": "heading_image_1",
+      "label": "Image for [img1]"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "alpha": true
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "How it works",
+      "category": "Real estate",
+      "blocks": {
+        "search": { "type": "_re-step", "settings": { "icon": "search", "color": "accent-3", "title": "Search", "text": "Browse verified listings with real photos and honest prices." } },
+        "visit": { "type": "_re-step", "settings": { "icon": "calendar", "color": "accent-4", "title": "Visit", "text": "Book a viewing in seconds. An agent meets you on site." } },
+        "finalize": { "type": "_re-step", "settings": { "icon": "document", "color": "accent-2", "title": "Finalize", "text": "We handle legal checks, loans and paperwork." } },
+        "move": { "type": "_re-step", "settings": { "icon": "key", "color": "accent-1", "title": "Move in", "text": "Collect your keys and start the next chapter." } }
+      },
+      "block_order": ["search", "visit", "finalize", "move"]
+    }
+  ]
+}
+{% endschema %}

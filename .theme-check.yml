@@ -1,0 +1,20 @@
+extends: theme-check:recommended
+
+ignore:
+  - docs/**
+  - .github/**
+
+# Baseline offenses that ship with stock Horizon 4.5.1. Scoped to the exact files so the
+# checks still run on every file we add or change.
+UniqueStaticBlockId:
+  ignore:
+    - sections/product-list.liquid
+    - sections/main-cart.liquid
+    - sections/collection-links.liquid
+    - sections/header.liquid
+
+# `applicable_disclosures` is newer than the Liquid filter list bundled with the CLI.
+UnknownFilter:
+  ignore:
+    - blocks/disclosures.liquid
+    - snippets/cart-disclosure-tooltip.liquid

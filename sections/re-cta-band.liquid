@@ -1,0 +1,235 @@
+{%- capture children -%}
+  <div
+    class="re-cta"
+    style="--re-cta-bg: var(--re-{{ section.settings.card_color }});"
+    data-re-reveal
+  >
+    {% render 're-shape', shape: 'squiggle', color: 'dark', class: 're-cta__squiggle' %}
+
+    <div class="re-cta__content">
+      {% render 're-section-heading',
+        eyebrow: section.settings.eyebrow,
+        heading: section.settings.heading,
+        image_1: section.settings.heading_image_1,
+        text: section.settings.text
+      %}
+
+      {%- liquid
+        assign has_primary = false
+        if section.settings.button_label != blank and section.settings.button_link != blank
+          assign has_primary = true
+        endif
+        assign has_secondary = false
+        if section.settings.button_label_2 != blank and section.settings.button_link_2 != blank
+          assign has_secondary = true
+        endif
+      -%}
+      {%- if has_primary or has_secondary -%}
+        <div class="re-cta__actions">
+          {%- if has_primary -%}
+            <a
+              class="button"
+              href="{{ section.settings.button_link }}"
+            >
+              {{- section.settings.button_label | escape -}}
+            </a>
+          {%- endif -%}
+          {%- if has_secondary -%}
+            <a
+              class="button button-secondary"
+              href="{{ section.settings.button_link_2 }}"
+            >
+              {{- section.settings.button_label_2 | escape -}}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="re-cta__media">
+      {% render 're-cutout-media',
+        image: section.settings.image,
+        shape: 'arch',
+        shape_color: 'rgb(255 255 255 / 0.55)',
+        accent_shape: 'burst',
+        accent_color: 'dark',
+        aspect: 'portrait',
+        sizes: '(min-width: 990px) 30vw, 70vw',
+        reveal: false,
+        sticker_text: section.settings.sticker_text,
+        sticker_style: 'burst',
+        sticker_color: 'accent-4',
+        sticker_position: 'top-start'
+      %}
+    </div>
+  </div>
+{%- endcapture -%}
+
+{% render 're-section', section: section, children: children, class: 're-cta-section' %}
+
+{% stylesheet %}
+  .re-cta {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    gap: 32px;
+    align-items: center;
+    padding: clamp(32px, 6vw, 72px);
+    border-radius: var(--re-radius-lg);
+    background: var(--re-cta-bg);
+    color: var(--re-dark);
+
+    @media screen and (min-width: 990px) {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+  }
+
+  .re-cta__squiggle {
+    position: absolute;
+    z-index: -1;
+    inset: auto auto -20px -40px;
+    width: 260px;
+    opacity: 0.12;
+  }
+
+  .re-cta__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 28px;
+  }
+
+  .re-cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .re-cta__media {
+    max-width: 380px;
+    width: 100%;
+    margin-inline: auto;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Call to action band",
+  "disabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Selling?"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Type [img1] to place a small image inside the heading.",
+      "default": "Get a free <em>valuation</em> in 48 hours"
+    },
+    {
+      "type": "image_picker",
+      "id": "heading_image_1",
+      "label": "Image for [img1]"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Tell us about your property and a local expert will get back with a no-obligation price estimate.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Primary button label",
+      "default": "Book a valuation"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Primary button link"
+    },
+    {
+      "type": "text",
+      "id": "button_label_2",
+      "label": "Secondary button label",
+      "default": "Talk to an agent"
+    },
+    {
+      "type": "url",
+      "id": "button_link_2",
+      "label": "Secondary button link"
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image",
+      "info": "A cut-out image with a transparent background looks best."
+    },
+    {
+      "type": "text",
+      "id": "sticker_text",
+      "label": "Sticker text",
+      "default": "Free!"
+    },
+    {
+      "type": "select",
+      "id": "card_color",
+      "label": "Card color",
+      "options": [
+        { "value": "accent-1", "label": "Accent 1 (warm)" },
+        { "value": "accent-2", "label": "Accent 2 (calm)" },
+        { "value": "accent-3", "label": "Accent 3 (sky)" },
+        { "value": "accent-4", "label": "Accent 4 (sun)" }
+      ],
+      "default": "accent-1"
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "alpha": true
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "Call to action band",
+      "category": "Real estate"
+    }
+  ]
+}
+{% endschema %}

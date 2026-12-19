@@ -1,0 +1,28 @@
+{%- doc -%}
+  Standard wrapper for real estate sections: page-width grid, optional background colour with
+  Horizon's smart text contrast, and padding from `padding-block-start` / `padding-block-end`.
+
+  @param {section} section - The section object
+  @param {string} children - Section content
+  @param {string} [class] - Extra classes on the section element
+  @param {string} [width] - 'page-width' | 'full-width'. Default: 'page-width'
+
+  @example
+  {% render 're-section', section: section, children: children, class: 're-hero' %}
+{%- enddoc -%}
+
+{%- liquid
+  assign has_background = false
+  if section.settings.background_color != blank and section.settings.background_color.alpha != 0
+    assign has_background = true
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+-%}
+
+<div class="section-background{% if has_background %} color-custom-{{ section.id }}{% endif %}"></div>
+<div
+  class="section section--{{ width | default: 'page-width' }} re-section spacing-style {{ class }}{% if has_background %} color-custom-{{ section.id }}{% endif %}"
+  style="{% render 'spacing-style', settings: section.settings %}"
+>
+  {{ children }}
+</div>

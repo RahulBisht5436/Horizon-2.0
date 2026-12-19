@@ -1,0 +1,76 @@
+{%- doc -%}
+  Cut-out (transparent background) image sitting on a colourful decorative shape, with optional
+  secondary shape and sticker. Falls back to a placeholder illustration when no image is set.
+
+  @param {image} [image] - Cut-out image (transparent PNG/WebP recommended)
+  @param {string} [shape] - Main shape, see re-shape. Default: 'arch'
+  @param {string} [shape_color] - Main shape colour key. Default: 'accent-1'
+  @param {string} [accent_shape] - Secondary small shape. Default: 'none'
+  @param {string} [accent_color] - Secondary shape colour key. Default: 'accent-4'
+  @param {string} [aspect] - 'portrait' | 'square' | 'landscape'. Default: 'portrait'
+  @param {string} [sizes] - `sizes` attribute for the image. Default: '(min-width: 750px) 50vw, 100vw'
+  @param {boolean} [eager] - Load eagerly with high fetch priority (LCP image)
+  @param {boolean} [reveal] - Animate in on scroll. Pass false above the fold. Default: true
+  @param {string} [sticker_text] - Optional sticker text
+  @param {string} [sticker_style] - Sticker style. Default: 'burst'
+  @param {string} [sticker_color] - Sticker colour key. Default: 'accent-4'
+  @param {string} [sticker_position] - 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end'. Default: 'top-end'
+  @param {string} [class] - Extra classes
+
+  @example
+  {% render 're-cutout-media', image: section.settings.image, shape: 'arch', shape_color: 'accent-2', eager: true %}
+{%- enddoc -%}
+
+{%- liquid
+  assign media_shape = shape | default: 'arch'
+  assign media_shape_color = shape_color | default: 'accent-1'
+  assign media_accent_shape = accent_shape | default: 'none'
+  assign media_accent_color = accent_color | default: 'accent-4'
+  assign media_aspect = aspect | default: 'portrait'
+  assign media_sizes = sizes | default: '(min-width: 750px) 50vw, 100vw'
+  assign media_sticker_position = sticker_position | default: 'top-end'
+
+  assign loading = 'lazy'
+  assign fetchpriority = 'auto'
+  if eager
+    assign loading = 'eager'
+    assign fetchpriority = 'high'
+  endif
+-%}
+
+<div
+  class="re-cutout re-cutout--{{ media_aspect }} re-cutout--shape-{{ media_shape }} {{ class }}"
+  {% unless reveal == false %}
+    data-re-reveal
+  {% endunless %}
+>
+  {% render 're-shape', shape: media_shape, color: media_shape_color, class: 're-cutout__shape' %}
+  {% render 're-shape', shape: media_accent_shape, color: media_accent_color, class: 're-cutout__accent' %}
+
+  {%- if image != blank -%}
+    {{
+      image
+      | image_url: width: 1600
+      | image_tag:
+        widths: '400, 600, 800, 1000, 1200, 1600',
+        sizes: media_sizes,
+        loading: loading,
+        fetchpriority: fetchpriority,
+        class: 're-cutout__image'
+    }}
+  {%- else -%}
+    {{ 'image' | placeholder_svg_tag: 're-cutout__image re-cutout__placeholder' }}
+  {%- endif -%}
+
+  {%- if sticker_text != blank -%}
+    <div class="re-cutout__sticker re-cutout__sticker--{{ media_sticker_position }}">
+      {% render 're-sticker',
+        text: sticker_text,
+        style: sticker_style,
+        color: sticker_color,
+        rotate: 10,
+        spin: true
+      %}
+    </div>
+  {%- endif -%}
+</div>

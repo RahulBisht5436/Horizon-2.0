@@ -1,0 +1,554 @@
+/*
+ * Real estate design system — shared primitives.
+ * Section-specific styles live in each section's {% stylesheet %} tag.
+ * Breakpoint matches Horizon: 750px.
+ */
+
+:root {
+  --re-radius-sm: 12px;
+  --re-radius-md: 20px;
+  --re-radius-lg: 32px;
+  --re-radius-pill: 999px;
+  --re-shadow-soft: 0 12px 32px rgb(var(--re-dark-rgb) / 0.08);
+  --re-shadow-lift: 0 18px 40px rgb(var(--re-dark-rgb) / 0.14);
+  --re-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --re-section-gap: clamp(28px, 4vw, 48px);
+}
+
+/* ---------- Section rhythm ---------- */
+
+.re-section > * {
+  min-width: 0;
+}
+
+.re-section__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--re-section-gap);
+}
+
+/* ---------- Section heading ---------- */
+
+.re-section-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.re-section-heading--with-link {
+  @media screen and (min-width: 750px) {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+.re-section-heading__content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 46rem;
+}
+
+.re-section-heading--center {
+  align-items: center;
+  text-align: center;
+
+  .re-section-heading__content {
+    align-items: center;
+    margin-inline: auto;
+  }
+}
+
+.re-section-heading__text {
+  color: var(--color-foreground-muted, currentColor);
+  font-size: 1.0625rem;
+}
+
+.re-section-heading__text > * {
+  margin: 0;
+}
+
+.re-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--font-subheading--family);
+  font-weight: var(--font-subheading--weight);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.re-eyebrow::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--re-accent-1);
+}
+
+/* ---------- Expressive heading ---------- */
+
+.re-heading {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.re-heading em,
+.re-serif {
+  font-family: var(--re-font-serif--family);
+  font-style: var(--re-font-serif--style);
+  font-weight: var(--re-font-serif--weight);
+  letter-spacing: 0;
+}
+
+.re-inline-media {
+  display: inline-block;
+  width: 1.9em;
+  height: 0.95em;
+  margin-inline: 0.12em;
+  vertical-align: -0.08em;
+  border-radius: var(--re-radius-pill);
+  overflow: hidden;
+  background: var(--re-accent-3);
+  transform: rotate(-4deg);
+}
+
+.re-inline-media__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---------- Links ---------- */
+
+.re-link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+
+  .re-icon {
+    width: 20px;
+    height: 20px;
+    transition: transform 0.25s var(--re-ease-out);
+  }
+
+  &:hover .re-icon {
+    transform: translateX(4px);
+  }
+}
+
+/* ---------- Icons ---------- */
+
+.re-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.re-icon-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--re-icon-badge-bg, var(--re-accent-3));
+  color: var(--re-dark);
+
+  .re-icon {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* ---------- Shapes ---------- */
+
+.re-shape {
+  display: block;
+  pointer-events: none;
+}
+
+/* ---------- Stickers ---------- */
+
+.re-sticker {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  color: var(--re-dark);
+  font-weight: 700;
+  font-size: 0.875rem;
+  line-height: 1.15;
+  text-align: center;
+  transform: rotate(var(--re-sticker-rotate, -6deg));
+}
+
+.re-sticker--pill {
+  padding: 10px 18px;
+  border-radius: var(--re-radius-pill);
+  background: var(--re-sticker-bg);
+  box-shadow: var(--re-shadow-soft);
+}
+
+.re-sticker--circle {
+  width: 112px;
+  aspect-ratio: 1;
+  padding: 16px;
+  border-radius: 50%;
+  background: var(--re-sticker-bg);
+  box-shadow: var(--re-shadow-soft);
+}
+
+.re-sticker--burst {
+  width: 124px;
+  aspect-ratio: 1;
+  padding: 24px;
+}
+
+.re-sticker__shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.re-sticker__text {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .re-sticker--spin .re-sticker__shape {
+    animation: re-spin 24s linear infinite;
+  }
+}
+
+@keyframes re-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Cut-out media ---------- */
+
+.re-cutout {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: end center;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+}
+
+.re-cutout--square {
+  aspect-ratio: 1;
+}
+
+.re-cutout--landscape {
+  aspect-ratio: 4 / 3;
+}
+
+.re-cutout__shape {
+  position: absolute;
+  z-index: -1;
+  inset: 8% 6% 0;
+  width: 88%;
+  height: 92%;
+}
+
+.re-cutout--shape-circle .re-cutout__shape,
+.re-cutout--shape-blob .re-cutout__shape,
+.re-cutout--shape-blob-alt .re-cutout__shape {
+  inset: 10% 4% auto;
+  width: 92%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.re-cutout__accent {
+  position: absolute;
+  z-index: -1;
+  width: 26%;
+  height: auto;
+  aspect-ratio: 1;
+  inset: 2% auto auto 0;
+}
+
+.re-cutout__image {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+}
+
+.re-cutout__placeholder {
+  width: 80%;
+  height: 80%;
+  opacity: 0.6;
+}
+
+.re-cutout__sticker {
+  position: absolute;
+  z-index: 1;
+}
+
+.re-cutout__sticker--top-start {
+  inset: 4% auto auto 0;
+}
+
+.re-cutout__sticker--top-end {
+  inset: 4% 0 auto auto;
+}
+
+.re-cutout__sticker--bottom-start {
+  inset: auto auto 8% 0;
+}
+
+.re-cutout__sticker--bottom-end {
+  inset: auto 0 8% auto;
+}
+
+/* ---------- Property card details ---------- */
+
+.re-property-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.re-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.re-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--re-radius-pill);
+  background: var(--re-badge-bg, var(--re-accent-3));
+  color: var(--re-dark);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.re-badge--sale {
+  --re-badge-bg: var(--re-accent-2);
+}
+
+.re-badge--rent,
+.re-badge--lease {
+  --re-badge-bg: var(--re-accent-4);
+}
+
+.re-badge--status {
+  --re-badge-bg: var(--re-dark);
+
+  color: #fff;
+}
+
+.re-location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--color-foreground-muted, currentColor);
+  font-size: 0.875rem;
+  min-width: 0;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .re-icon {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.re-price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-family: var(--font-heading--family);
+  font-weight: var(--font-heading--weight);
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.re-price__suffix {
+  font-family: var(--font-body--family);
+  font-weight: 400;
+  font-size: 0.875rem;
+  color: var(--color-foreground-muted, currentColor);
+}
+
+.re-price--on-request {
+  font-size: 1rem;
+}
+
+.re-price__per-area {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--color-foreground-muted, currentColor);
+}
+
+.re-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 10px 0 0;
+  list-style: none;
+  border-top: 1px solid rgb(var(--color-foreground-rgb) / 0.1);
+  font-size: 0.875rem;
+}
+
+.re-specs__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  .re-icon {
+    width: 18px;
+    height: 18px;
+    opacity: 0.75;
+  }
+}
+
+/* ---------- Statistics ---------- */
+
+.re-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 40px;
+}
+
+.re-stat__value {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  margin: 0;
+  font-family: var(--font-heading--family);
+  font-weight: var(--font-heading--weight);
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.re-stat__affix {
+  font-family: var(--re-font-serif--family);
+  font-style: var(--re-font-serif--style);
+  font-weight: var(--re-font-serif--weight);
+}
+
+.re-stat__label {
+  margin: 6px 0 0;
+  font-size: 0.9375rem;
+  color: var(--color-foreground-muted, currentColor);
+}
+
+/* ---------- Horizontal scroller ---------- */
+
+.re-scroller {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.re-scroller__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--re-scroller-item-width, 78%);
+  gap: var(--re-scroller-gap, 16px);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0;
+  scrollbar-width: none;
+  padding-block-end: 4px;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  > * {
+    scroll-snap-align: start;
+    min-width: 0;
+  }
+}
+
+.re-scroller__controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.re-scroller__button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgb(var(--color-foreground-rgb) / 0.2);
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: rgb(var(--color-foreground-rgb) / 0.06);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+/* ---------- Cards ---------- */
+
+.re-card {
+  position: relative;
+  border-radius: var(--re-radius-md);
+  background: var(--re-card-bg, rgb(255 255 255 / 0.7));
+  overflow: hidden;
+}
+
+.re-focus-ring:focus-visible,
+.re-card-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* ---------- Scroll reveal (opt-in via html.re-js-reveal) ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .re-js-reveal [data-re-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 0.7s var(--re-ease-out),
+      transform 0.7s var(--re-ease-out);
+    transition-delay: var(--re-reveal-delay, 0ms);
+  }
+
+  .re-js-reveal [data-re-reveal].is-revealed {
+    opacity: 1;
+    transform: none;
+  }
+}

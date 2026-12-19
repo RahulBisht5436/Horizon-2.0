@@ -1,0 +1,55 @@
+{%- doc -%}
+  Beds / baths / area row for a property. Renders only the values that exist and nothing at all
+  when none do.
+
+  Reads: property.bedrooms, property.bathrooms, property.area
+
+  @param {product} product - The product
+  @param {boolean} [placeholder] - Render sample values (theme editor previews without a product)
+
+  @example
+  {% render 're-property-specs', product: product %}
+{%- enddoc -%}
+
+{%- liquid
+  if placeholder
+    assign beds = 3
+    assign baths = 2
+    assign area = 1450
+  elsif product != blank
+    assign meta = product.metafields.property
+    assign beds = meta.bedrooms.value
+    assign baths = meta.bathrooms.value
+    assign area = meta.area.value
+  endif
+
+  if beds == blank and baths == blank and area == blank
+    break
+  endif
+
+  assign unit_key = 'real_estate.units.' | append: settings.re_area_unit
+-%}
+
+<ul
+  class="re-specs"
+  role="list"
+>
+  {%- if beds != blank -%}
+    <li class="re-specs__item">
+      {% render 're-icon', name: 'bed' %}
+      <span>{{ 'real_estate.beds' | t: count: beds }}</span>
+    </li>
+  {%- endif -%}
+  {%- if baths != blank -%}
+    <li class="re-specs__item">
+      {% render 're-icon', name: 'bath' %}
+      <span>{{ 'real_estate.baths' | t: count: baths }}</span>
+    </li>
+  {%- endif -%}
+  {%- if area != blank -%}
+    <li class="re-specs__item">
+      {% render 're-icon', name: 'area' %}
+      <span>{{ area }} {{ unit_key | t }}</span>
+    </li>
+  {%- endif -%}
+</ul>

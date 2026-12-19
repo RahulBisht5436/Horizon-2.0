@@ -1,0 +1,44 @@
+{%- doc -%}
+  Outputs heading text where the tokens [img1] and [img2] become small rounded inline images and
+  <em> words use the expressive serif font (styled in re-base.css). Tokens without an image are removed.
+
+  @param {string} text - Inline rich text (already sanitized by Shopify)
+  @param {image} [image_1] - Image for [img1]
+  @param {image} [image_2] - Image for [img2]
+  @param {boolean} [eager] - Load inline images eagerly (above-the-fold headings)
+
+  @example
+  {% render 're-expressive-text', text: section.settings.heading, image_1: section.settings.heading_image_1 %}
+{%- enddoc -%}
+
+{%- liquid
+  assign output = text
+  assign loading = 'lazy'
+  if eager
+    assign loading = 'eager'
+  endif
+
+  if image_1 != blank
+    capture image_1_html
+      echo '<span class="re-inline-media">'
+      echo image_1 | image_url: width: 320 | image_tag: widths: '160, 320', sizes: '160px', loading: loading, alt: '', class: 're-inline-media__image'
+      echo '</span>'
+    endcapture
+    assign output = output | replace: '[img1]', image_1_html
+  else
+    assign output = output | replace: '[img1]', ''
+  endif
+
+  if image_2 != blank
+    capture image_2_html
+      echo '<span class="re-inline-media">'
+      echo image_2 | image_url: width: 320 | image_tag: widths: '160, 320', sizes: '160px', loading: loading, alt: '', class: 're-inline-media__image'
+      echo '</span>'
+    endcapture
+    assign output = output | replace: '[img2]', image_2_html
+  else
+    assign output = output | replace: '[img2]', ''
+  endif
+
+  echo output
+-%}

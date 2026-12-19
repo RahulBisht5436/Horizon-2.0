@@ -1,6 +1,15 @@
 # Horizon 2.0
 
-A Shopify Online Store 2.0 theme based on Shopify's [Horizon](https://github.com/Shopify/horizon) theme (v4.5.1). This repository is the baseline, unmodified export of the theme from the `app-dev-rb` development store, intended as the starting point for customization.
+A Shopify Online Store 2.0 theme based on Shopify's [Horizon](https://github.com/Shopify/horizon) theme (v4.5.1), being customised into a real estate storefront inspired by the Lotio "Nuzzle" preset. Properties are Shopify products described by `property.*` metafields, and the site is enquiry-led rather than checkout-led.
+
+## Real estate customisation
+
+- Plans: [`docs/real-estate-implementation-plan.md`](docs/real-estate-implementation-plan.md) and [`docs/implementation-stages.md`](docs/implementation-stages.md).
+- Admin setup (metafields, collections, filters): [`docs/data-model.md`](docs/data-model.md).
+- Edits to stock Horizon files: [`docs/core-overrides.md`](docs/core-overrides.md).
+- Custom code uses the `re-` prefix (`sections/re-*.liquid`, `blocks/_re-*.liquid`, `snippets/re-*.liquid`, `assets/re-*`), brand settings live under **Theme settings > Real estate**, and storefront strings live under the `real_estate` key in `locales/`.
+
+Status: global design system and home page done (Stages 1, 3 and 4). Property listing, property detail, blog, contact and other pages are next.
 
 ## Overview
 

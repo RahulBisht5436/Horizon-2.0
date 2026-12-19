@@ -1,0 +1,172 @@
+<div
+  class="re-cutout-media-block"
+  style="--re-cutout-max-width: {{ block.settings.max_width }}px;"
+  {{ block.shopify_attributes }}
+>
+  {% render 're-cutout-media',
+    image: block.settings.image,
+    shape: block.settings.shape,
+    shape_color: block.settings.shape_color,
+    accent_shape: block.settings.accent_shape,
+    accent_color: block.settings.accent_color,
+    aspect: block.settings.aspect,
+    sizes: '(min-width: 750px) 40vw, 100vw',
+    sticker_text: block.settings.sticker_text,
+    sticker_style: block.settings.sticker_style,
+    sticker_color: block.settings.sticker_color,
+    sticker_position: block.settings.sticker_position
+  %}
+</div>
+
+{% stylesheet %}
+  .re-cutout-media-block {
+    width: 100%;
+    max-width: var(--re-cutout-max-width, 560px);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Cut-out image",
+  "tag": null,
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image",
+      "info": "Use a transparent PNG or WebP (background removed), at least 1200px wide."
+    },
+    {
+      "type": "select",
+      "id": "aspect",
+      "label": "Aspect ratio",
+      "options": [
+        { "value": "portrait", "label": "Portrait" },
+        { "value": "square", "label": "Square" },
+        { "value": "landscape", "label": "Landscape" }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Maximum width",
+      "min": 200,
+      "max": 900,
+      "step": 20,
+      "unit": "px",
+      "default": 560
+    },
+    {
+      "type": "header",
+      "content": "Shapes"
+    },
+    {
+      "type": "select",
+      "id": "shape",
+      "label": "Background shape",
+      "options": [
+        { "value": "arch", "label": "Arch" },
+        { "value": "blob", "label": "Blob" },
+        { "value": "blob-alt", "label": "Blob (alternate)" },
+        { "value": "circle", "label": "Circle" },
+        { "value": "quarter", "label": "Quarter circle" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "arch"
+    },
+    {
+      "type": "select",
+      "id": "shape_color",
+      "label": "Background shape color",
+      "options": [
+        { "value": "accent-1", "label": "Accent 1 (warm)" },
+        { "value": "accent-2", "label": "Accent 2 (calm)" },
+        { "value": "accent-3", "label": "Accent 3 (sky)" },
+        { "value": "accent-4", "label": "Accent 4 (sun)" },
+        { "value": "dark", "label": "Dark" }
+      ],
+      "default": "accent-1"
+    },
+    {
+      "type": "select",
+      "id": "accent_shape",
+      "label": "Accent shape",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "circle", "label": "Circle" },
+        { "value": "burst", "label": "Burst" },
+        { "value": "blob", "label": "Blob" }
+      ],
+      "default": "circle"
+    },
+    {
+      "type": "select",
+      "id": "accent_color",
+      "label": "Accent shape color",
+      "options": [
+        { "value": "accent-1", "label": "Accent 1 (warm)" },
+        { "value": "accent-2", "label": "Accent 2 (calm)" },
+        { "value": "accent-3", "label": "Accent 3 (sky)" },
+        { "value": "accent-4", "label": "Accent 4 (sun)" },
+        { "value": "dark", "label": "Dark" }
+      ],
+      "default": "accent-4",
+      "visible_if": "{{ block.settings.accent_shape != 'none' }}"
+    },
+    {
+      "type": "header",
+      "content": "Sticker"
+    },
+    {
+      "type": "text",
+      "id": "sticker_text",
+      "label": "Sticker text"
+    },
+    {
+      "type": "select",
+      "id": "sticker_style",
+      "label": "Sticker style",
+      "options": [
+        { "value": "burst", "label": "Burst" },
+        { "value": "circle", "label": "Circle" },
+        { "value": "pill", "label": "Pill" }
+      ],
+      "default": "burst",
+      "visible_if": "{{ block.settings.sticker_text != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "sticker_color",
+      "label": "Sticker color",
+      "options": [
+        { "value": "accent-1", "label": "Accent 1 (warm)" },
+        { "value": "accent-2", "label": "Accent 2 (calm)" },
+        { "value": "accent-3", "label": "Accent 3 (sky)" },
+        { "value": "accent-4", "label": "Accent 4 (sun)" }
+      ],
+      "default": "accent-4",
+      "visible_if": "{{ block.settings.sticker_text != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "sticker_position",
+      "label": "Sticker position",
+      "options": [
+        { "value": "top-start", "label": "Top start" },
+        { "value": "top-end", "label": "Top end" },
+        { "value": "bottom-start", "label": "Bottom start" },
+        { "value": "bottom-end", "label": "Bottom end" }
+      ],
+      "default": "top-end",
+      "visible_if": "{{ block.settings.sticker_text != blank }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Cut-out image",
+      "category": "Real estate"
+    }
+  ]
+}
+{% endschema %}

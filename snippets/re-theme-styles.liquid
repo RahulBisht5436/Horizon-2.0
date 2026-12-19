@@ -1,0 +1,48 @@
+{%- doc -%}
+  Global real estate design tokens, base stylesheet and the scroll reveal script.
+  Rendered once in the <head> of layout/theme.liquid.
+{%- enddoc -%}
+
+{%- liquid
+  assign re_reveal_enabled = settings.re_animations
+  if request.design_mode
+    assign re_reveal_enabled = false
+  endif
+-%}
+
+{% style %}
+  {{ settings.re_serif_font | font_face: font_display: 'swap' }}
+
+  :root {
+    --re-accent-1: {{ settings.re_accent_1 }};
+    --re-accent-2: {{ settings.re_accent_2 }};
+    --re-accent-3: {{ settings.re_accent_3 }};
+    --re-accent-4: {{ settings.re_accent_4 }};
+    --re-dark: {{ settings.re_dark }};
+    --re-dark-rgb: {{ settings.re_dark.rgb }};
+    --re-font-serif--family: {{ settings.re_serif_font.family }}, {{ settings.re_serif_font.fallback_families }};
+    --re-font-serif--style: {{ settings.re_serif_font.style }};
+    --re-font-serif--weight: {{ settings.re_serif_font.weight }};
+  }
+{% endstyle %}
+
+{{ 're-base.css' | asset_url | stylesheet_tag }}
+
+{%- if re_reveal_enabled -%}
+  <script>
+    (function () {
+      if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+      var root = document.documentElement;
+      root.classList.add('re-js-reveal');
+      // Never leave content hidden if the module fails to load.
+      window.setTimeout(function () {
+        if (!window.__reRevealReady) root.classList.remove('re-js-reveal');
+      }, 3000);
+    })();
+  </script>
+  <script
+    src="{{ 're-reveal.js' | asset_url }}"
+    type="module"
+    fetchpriority="low"
+  ></script>
+{%- endif -%}

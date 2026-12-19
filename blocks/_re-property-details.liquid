@@ -1,0 +1,182 @@
+{%- liquid
+  assign product = closest.product
+  assign is_placeholder = false
+  if product == blank
+    assign is_placeholder = true
+  endif
+
+  assign show_per_area = settings.re_show_price_per_area
+  if block.settings.price_per_area == 'show'
+    assign show_per_area = true
+  elsif block.settings.price_per_area == 'hide'
+    assign show_per_area = false
+  endif
+
+  if is_placeholder == false
+    assign meta = product.metafields.property
+    assign listing_type = meta.listing_type.value | downcase
+    assign status = meta.status.value
+    assign location = meta.location.value
+  endif
+-%}
+
+<div
+  class="re-property-details spacing-style"
+  style="{% render 'spacing-style', settings: block.settings %}"
+  {{ block.shopify_attributes }}
+>
+  {%- if block.settings.show_badges -%}
+    {%- if is_placeholder -%}
+      <div class="re-badges">
+        <span class="re-badge re-badge--sale">{{ 'real_estate.listing_type.sale' | t }}</span>
+      </div>
+    {%- elsif listing_type != blank or status != blank -%}
+      <div class="re-badges">
+        {%- case listing_type -%}
+          {%- when 'sale', 'rent', 'lease' -%}
+            {%- assign listing_key = 'real_estate.listing_type.' | append: listing_type -%}
+            <span class="re-badge re-badge--{{ listing_type }}">{{ listing_key | t }}</span>
+        {%- endcase -%}
+        {%- if status != blank and status != 'Available' -%}
+          <span class="re-badge re-badge--status">{{ status | escape }}</span>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  {%- endif -%}
+
+  {%- if block.settings.show_price -%}
+    <div class="re-property-details__price">
+      {%- if is_placeholder -%}
+        <span class="re-price"><span class="re-price__amount">{{ 125000000 | money_without_trailing_zeros }}</span></span>
+      {%- else -%}
+        {% render 're-property-price', product: product, show_per_area: show_per_area %}
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+
+  {%- if block.settings.show_location -%}
+    {%- if is_placeholder or location != blank -%}
+      <p class="re-location">
+        {% render 're-icon', name: 'pin' %}
+        <span>
+          {%- if is_placeholder -%}
+            {{- 'real_estate.search.location' | t -}}
+          {%- else -%}
+            {{- location | escape -}}
+          {%- endif -%}
+        </span>
+      </p>
+    {%- endif -%}
+  {%- endif -%}
+
+  {%- if block.settings.show_specs -%}
+    {% render 're-property-specs', product: product, placeholder: is_placeholder %}
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Property details",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Reads the property metafields (listing type, status, location, beds, baths, area). Empty fields are hidden."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badges",
+      "label": "Show listing type and status badges",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "Show price",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "price_per_area",
+      "label": "Price per area",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Use theme setting"
+        },
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ],
+      "default": "theme",
+      "visible_if": "{{ block.settings.show_price }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_location",
+      "label": "Show location",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_specs",
+      "label": "Show beds, baths and area",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-start",
+      "label": "Left",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-end",
+      "label": "Right",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Property details"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,34 @@
+{%- doc -%}
+  Rotated sticker badge ("New listing", "4.9 ★ rated"). The text stays readable by screen readers;
+  the background shape is decorative.
+
+  @param {string} text - Sticker text
+  @param {string} [style] - 'pill' | 'burst' | 'circle'. Default: 'pill'
+  @param {string} [color] - 'accent-1' | 'accent-2' | 'accent-3' | 'accent-4' | 'dark'. Default: 'accent-4'
+  @param {number} [rotate] - Rotation in degrees. Default: -6
+  @param {boolean} [spin] - Slowly spin burst/circle stickers (disabled for reduced motion)
+  @param {string} [class] - Extra classes
+
+  @example
+  {% render 're-sticker', text: 'New listing', style: 'burst', color: 'accent-4', rotate: 8 %}
+{%- enddoc -%}
+
+{%- liquid
+  if text == blank
+    break
+  endif
+
+  assign sticker_style = style | default: 'pill'
+  assign sticker_color = color | default: 'accent-4'
+  assign sticker_rotate = rotate | default: -6
+-%}
+
+<span
+  class="re-sticker re-sticker--{{ sticker_style }}{% if spin and sticker_style != 'pill' %} re-sticker--spin{% endif %} {{ class }}"
+  style="--re-sticker-bg: var(--re-{{ sticker_color }}); --re-sticker-rotate: {{ sticker_rotate }}deg;"
+>
+  {%- if sticker_style == 'burst' -%}
+    {% render 're-shape', shape: 'burst', color: sticker_color, class: 're-sticker__shape' %}
+  {%- endif -%}
+  <span class="re-sticker__text">{{ text | escape }}</span>
+</span>

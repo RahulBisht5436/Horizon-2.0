@@ -9,278 +9,565 @@
  */
 {
   "sections": {
-    "hero_jVaWmY": {
-      "type": "hero",
+    "re_hero": {
+      "type": "re-hero-search",
       "blocks": {
-        "text_YLPk4p": {
-          "type": "text",
-          "name": "t:names.heading",
+        "tab_buy": {
+          "type": "_re-search-tab",
           "settings": {
-            "text": "<p>Browse our latest products</p>",
-            "text_color": "{{ settings.color_palette.background }}",
-            "width": "fit-content",
-            "max_width": "normal",
-            "alignment": "left",
-            "type_preset": "h2",
-            "font": "var(--font-body--family)",
-            "font_size": "1rem",
-            "line_height": "normal",
-            "letter_spacing": "normal",
-            "case": "none",
-            "wrap": "pretty",
-            "background": false,
-            "background_color": "#00000026",
-            "corner_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
+            "label": "Buy",
+            "listing_type": "Sale"
           },
           "blocks": {}
         },
-        "button_H9gpTf": {
-          "type": "button",
-          "name": "t:names.button",
+        "tab_rent": {
+          "type": "_re-search-tab",
           "settings": {
-            "label": "Shop all",
-            "link": "shopify://collections/all",
-            "open_in_new_tab": false,
-            "style_class": "button-custom",
-            "custom_button_background": "rgba(0,0,0,0)",
-            "custom_button_text": "{{ settings.color_palette.background }}",
-            "custom_button_border": "{{ settings.color_palette.background }}",
-            "width": "fit-content",
-            "custom_width": 100,
-            "width_mobile": "fit-content",
-            "custom_width_mobile": 100
+            "label": "Rent",
+            "listing_type": "Rent"
+          },
+          "blocks": {}
+        },
+        "stat_homes": {
+          "type": "_re-stat",
+          "settings": {
+            "value": 1200,
+            "suffix": "+",
+            "label": "Homes sold"
+          },
+          "blocks": {}
+        },
+        "stat_rating": {
+          "type": "_re-stat",
+          "settings": {
+            "value": 4.9,
+            "suffix": "★",
+            "label": "Average rating"
           },
           "blocks": {}
         }
       },
       "block_order": [
-        "text_YLPk4p",
-        "button_H9gpTf"
+        "tab_buy",
+        "tab_rent",
+        "stat_homes",
+        "stat_rating"
       ],
-      "name": "t:names.hero",
+      "settings": {}
+    },
+    "re_trust": {
+      "type": "re-trust-strip",
+      "blocks": {
+        "verified": {
+          "type": "_re-trust-item",
+          "settings": {
+            "icon": "shield",
+            "text": "Verified listings"
+          },
+          "blocks": {}
+        },
+        "fees": {
+          "type": "_re-trust-item",
+          "settings": {
+            "icon": "percent",
+            "text": "Zero hidden fees"
+          },
+          "blocks": {}
+        },
+        "legal": {
+          "type": "_re-trust-item",
+          "settings": {
+            "icon": "document",
+            "text": "Free legal checks"
+          },
+          "blocks": {}
+        },
+        "loans": {
+          "type": "_re-trust-item",
+          "settings": {
+            "icon": "key",
+            "text": "Home loan assistance"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "verified",
+        "fees",
+        "legal",
+        "loans"
+      ],
       "settings": {
-        "media_type_1": "image",
-        "media_type_2": "image",
-        "stack_media_on_mobile": false,
-        "custom_mobile_media": false,
-        "media_type_1_mobile": "image",
-        "media_type_2_mobile": "image",
-        "open_in_new_tab": false,
-        "content_direction": "column",
-        "vertical_on_mobile": true,
-        "horizontal_alignment": "space-between",
-        "vertical_alignment": "flex-end",
-        "align_baseline": true,
-        "horizontal_alignment_flex_direction_column": "center",
-        "vertical_alignment_flex_direction_column": "flex-end",
-        "gap": 24,
-        "section_width": "page-width",
-        "section_height": "medium",
-        "section_height_custom": 50,
-        "background_color": "rgba(0,0,0,0)",
-        "toggle_overlay": true,
-        "overlay_color": "#12121266",
-        "overlay_style": "solid",
-        "gradient_direction": "to bottom",
-        "blurred_reflection": false,
-        "reflection_opacity": 75,
-        "padding-block-start": 100,
-        "padding-block-end": 72
+        "background_color": "#1D2B3A"
       }
     },
-    "product_list_fa6P9H": {
-      "type": "product-list",
+    "re_bento": {
+      "type": "re-bento-categories",
       "blocks": {
-        "static-header": {
-          "type": "_product-list-content",
-          "name": "t:names.header",
-          "static": true,
+        "villas": {
+          "type": "_re-bento-card",
           "settings": {
-            "content_direction": "row",
-            "vertical_on_mobile": false,
-            "horizontal_alignment": "space-between",
-            "vertical_alignment": "flex-end",
-            "align_baseline": true,
-            "horizontal_alignment_flex_direction_column": "flex-start",
-            "vertical_alignment_flex_direction_column": "center",
-            "gap": 12,
-            "width": "fill",
-            "custom_width": 100,
-            "width_mobile": "fill",
-            "custom_width_mobile": 100,
-            "height": "fit",
-            "custom_height": 100,
-            "background_media": "none",
-            "video_position": "cover",
-            "background_image_position": "cover",
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
+            "title": "Villas",
+            "size": "large",
+            "background": "accent-3",
+            "shape": "arch",
+            "shape_color": "accent-4",
+            "show_count": true
           },
-          "blocks": {
-            "product_list_text_YFtzcL": {
-              "type": "_product-list-text",
-              "name": "t:names.collection_title",
-              "settings": {
-                "text": "<h3>{{ closest.collection.title }}</h3>",
-                "width": "fit-content",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "h4",
-                "font": "var(--font-body--family)",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "product_list_button_MWeP9V": {
-              "type": "_product-list-button",
-              "name": "t:names.product_list_button",
-              "settings": {
-                "label": "View all",
-                "open_in_new_tab": false,
-                "style_class": "link",
-                "width": "fit-content",
-                "custom_width": 100,
-                "width_mobile": "fit-content",
-                "custom_width_mobile": 100
-              },
-              "blocks": {}
-            }
+          "blocks": {}
+        },
+        "apartments": {
+          "type": "_re-bento-card",
+          "settings": {
+            "title": "Apartments",
+            "size": "wide",
+            "background": "accent-1",
+            "shape": "circle",
+            "shape_color": "accent-4",
+            "show_count": true
           },
-          "block_order": [
-            "product_list_text_YFtzcL",
-            "product_list_button_MWeP9V"
-          ]
+          "blocks": {}
+        },
+        "plots": {
+          "type": "_re-bento-card",
+          "settings": {
+            "title": "Plots",
+            "size": "small",
+            "background": "accent-4",
+            "shape": "blob",
+            "shape_color": "accent-2",
+            "show_count": true
+          },
+          "blocks": {}
+        },
+        "commercial": {
+          "type": "_re-bento-card",
+          "settings": {
+            "title": "Commercial",
+            "size": "small",
+            "background": "accent-2",
+            "shape": "quarter",
+            "shape_color": "accent-3",
+            "show_count": true
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "villas",
+        "apartments",
+        "plots",
+        "commercial"
+      ],
+      "settings": {}
+    },
+    "re_featured": {
+      "type": "re-featured-tabs",
+      "blocks": {
+        "tab_sale": {
+          "type": "_re-property-tab",
+          "settings": {
+            "label": "For sale"
+          },
+          "blocks": {}
+        },
+        "tab_rent": {
+          "type": "_re-property-tab",
+          "settings": {
+            "label": "For rent"
+          },
+          "blocks": {}
         },
         "static-product-card": {
           "type": "_product-card",
-          "name": "t:names.product_card",
+          "name": "Property card",
           "static": true,
           "settings": {
-            "product_card_gap": 4,
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
+            "product_card_gap": 10,
+            "background_color": "#FFFFFF",
+            "border_radius": 24,
+            "padding-block-start": 10,
+            "padding-block-end": 18,
+            "padding-inline-start": 10,
+            "padding-inline-end": 10
           },
           "blocks": {
-            "product_card_gallery_677WP3": {
+            "gallery": {
               "type": "_product-card-gallery",
-              "name": "t:names.product_card_media",
               "settings": {
-                "image_ratio": "adapt",
-                "border": "none",
-                "border_width": 1,
-                "border_opacity": 100,
-                "border_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
+                "image_ratio": "landscape",
+                "border_radius": 18
               },
               "blocks": {}
             },
-            "product_title_YXxMTj": {
+            "details": {
+              "type": "_re-property-details",
+              "settings": {
+                "padding-inline-start": 6,
+                "padding-inline-end": 6
+              },
+              "blocks": {}
+            },
+            "title": {
               "type": "product-title",
-              "name": "t:names.product_title",
               "settings": {
-                "width": "100%",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "rte",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 4,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "price_JQzVV4": {
-              "type": "price",
-              "name": "t:names.product_price",
-              "settings": {
-                "show_sale_price_first": true,
-                "show_installments": false,
-                "show_tax_info": false,
-                "type_preset": "h6",
-                "width": "100%",
-                "alignment": "left",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
+                "type_preset": "h5",
+                "padding-inline-start": 6,
+                "padding-inline-end": 6
               },
               "blocks": {}
             }
           },
           "block_order": [
-            "product_card_gallery_677WP3",
-            "product_title_YXxMTj",
-            "price_JQzVV4"
+            "gallery",
+            "title",
+            "details"
           ]
         }
       },
-      "name": "t:names.product_list",
+      "block_order": [
+        "tab_sale",
+        "tab_rent"
+      ],
+      "settings": {}
+    },
+    "re_about": {
+      "type": "re-about-stats",
+      "blocks": {
+        "stat_1": {
+          "type": "_re-stat",
+          "settings": {
+            "value": 1200,
+            "suffix": "+",
+            "label": "Homes sold"
+          },
+          "blocks": {}
+        },
+        "stat_2": {
+          "type": "_re-stat",
+          "settings": {
+            "value": 15,
+            "suffix": "yrs",
+            "label": "Local experience"
+          },
+          "blocks": {}
+        },
+        "stat_3": {
+          "type": "_re-stat",
+          "settings": {
+            "value": 98,
+            "suffix": "%",
+            "label": "Happy clients"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "stat_1",
+        "stat_2",
+        "stat_3"
+      ],
       "settings": {
-        "collection": "all",
+        "background_color": "#F3EADB"
+      }
+    },
+    "re_areas": {
+      "type": "re-neighbourhoods",
+      "blocks": {
+        "area_1": {
+          "type": "_re-area-card",
+          "settings": {
+            "name": "Downtown",
+            "caption": "Walkable city living",
+            "background": "accent-3"
+          },
+          "blocks": {}
+        },
+        "area_2": {
+          "type": "_re-area-card",
+          "settings": {
+            "name": "Riverside",
+            "caption": "Parks and waterfront",
+            "background": "accent-2"
+          },
+          "blocks": {}
+        },
+        "area_3": {
+          "type": "_re-area-card",
+          "settings": {
+            "name": "Old Town",
+            "caption": "Character homes",
+            "background": "accent-1"
+          },
+          "blocks": {}
+        },
+        "area_4": {
+          "type": "_re-area-card",
+          "settings": {
+            "name": "Hillcrest",
+            "caption": "Family friendly",
+            "background": "accent-4"
+          },
+          "blocks": {}
+        },
+        "area_5": {
+          "type": "_re-area-card",
+          "settings": {
+            "name": "Harbour",
+            "caption": "Sea views",
+            "background": "accent-3"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "area_1",
+        "area_2",
+        "area_3",
+        "area_4",
+        "area_5"
+      ],
+      "settings": {}
+    },
+    "re_steps": {
+      "type": "re-process-steps",
+      "blocks": {
+        "search": {
+          "type": "_re-step",
+          "settings": {
+            "icon": "search",
+            "color": "accent-3",
+            "title": "Search",
+            "text": "Browse verified listings with real photos and honest prices."
+          },
+          "blocks": {}
+        },
+        "visit": {
+          "type": "_re-step",
+          "settings": {
+            "icon": "calendar",
+            "color": "accent-4",
+            "title": "Visit",
+            "text": "Book a viewing in seconds. An agent meets you on site."
+          },
+          "blocks": {}
+        },
+        "finalize": {
+          "type": "_re-step",
+          "settings": {
+            "icon": "document",
+            "color": "accent-2",
+            "title": "Finalize",
+            "text": "We handle legal checks, loans and paperwork."
+          },
+          "blocks": {}
+        },
+        "move": {
+          "type": "_re-step",
+          "settings": {
+            "icon": "key",
+            "color": "accent-1",
+            "title": "Move in",
+            "text": "Collect your keys and start the next chapter."
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "search",
+        "visit",
+        "finalize",
+        "move"
+      ],
+      "settings": {
+        "background_color": "#F3EADB"
+      }
+    },
+    "re_agents": {
+      "type": "re-agents",
+      "blocks": {
+        "agent_1": {
+          "type": "_re-agent",
+          "settings": {
+            "name": "Maya Patel",
+            "role": "Senior advisor",
+            "color": "accent-1"
+          },
+          "blocks": {}
+        },
+        "agent_2": {
+          "type": "_re-agent",
+          "settings": {
+            "name": "Daniel Brooks",
+            "role": "Rentals lead",
+            "color": "accent-3"
+          },
+          "blocks": {}
+        },
+        "agent_3": {
+          "type": "_re-agent",
+          "settings": {
+            "name": "Sofia Alvarez",
+            "role": "Luxury homes",
+            "color": "accent-2"
+          },
+          "blocks": {}
+        },
+        "agent_4": {
+          "type": "_re-agent",
+          "settings": {
+            "name": "Arjun Mehta",
+            "role": "Commercial",
+            "color": "accent-4"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "agent_1",
+        "agent_2",
+        "agent_3",
+        "agent_4"
+      ],
+      "settings": {}
+    },
+    "re_testimonials": {
+      "type": "re-testimonials",
+      "blocks": {
+        "t_1": {
+          "type": "_re-testimonial",
+          "settings": {
+            "author": "Priya & Sam",
+            "role": "Bought a 3-bed villa",
+            "color": "accent-3",
+            "quote": "<p>They found us a home in two weeks and handled every bit of paperwork. Couldn't have asked for more.</p>"
+          },
+          "blocks": {}
+        },
+        "t_2": {
+          "type": "_re-testimonial",
+          "settings": {
+            "author": "Marcus L.",
+            "role": "Rented a city apartment",
+            "color": "accent-4",
+            "quote": "<p>Honest pricing, real photos and an agent who actually picked up the phone.</p>"
+          },
+          "blocks": {}
+        },
+        "t_3": {
+          "type": "_re-testimonial",
+          "settings": {
+            "author": "Elena R.",
+            "role": "Sold a family home",
+            "color": "accent-1",
+            "quote": "<p>Sold above asking in under a month. The staging advice alone was worth it, and every viewing was handled professionally.</p>"
+          },
+          "blocks": {}
+        },
+        "t_4": {
+          "type": "_re-testimonial",
+          "settings": {
+            "author": "The Okafor family",
+            "role": "First-time buyers",
+            "color": "accent-2",
+            "quote": "<p>As first-time buyers we had a hundred questions. They answered every single one.</p>"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "t_1",
+        "t_2",
+        "t_3",
+        "t_4"
+      ],
+      "settings": {}
+    },
+    "re_blog": {
+      "type": "featured-blog-posts",
+      "blocks": {
+        "static-blog-title": {
+          "type": "_featured-blog-posts-title",
+          "name": "t:names.title",
+          "static": true,
+          "settings": {
+            "text": "<h2>Guides &amp; market news</h2>",
+            "type_preset": "h3"
+          },
+          "blocks": {}
+        },
+        "static-blog-post-card": {
+          "type": "_featured-blog-posts-card",
+          "name": "t:names.blog_card",
+          "static": true,
+          "settings": {},
+          "blocks": {
+            "title": {
+              "type": "_heading",
+              "name": "t:names.title",
+              "static": true,
+              "settings": {
+                "text": "<h4>{{ closest.article.title }}</h4>",
+                "show_alignment": false
+              },
+              "blocks": {}
+            },
+            "blog-post-info-text": {
+              "type": "_blog-post-info-text",
+              "name": "t:names.details",
+              "static": true,
+              "settings": {
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "show_alignment": false
+              },
+              "blocks": {}
+            },
+            "blog-post-description": {
+              "type": "_blog-post-description",
+              "name": "t:names.excerpt",
+              "static": true,
+              "settings": {
+                "padding-block-start": 8,
+                "padding-block-end": 0
+              },
+              "blocks": {}
+            }
+          }
+        }
+      },
+      "block_order": [],
+      "settings": {
         "layout_type": "grid",
         "carousel_on_mobile": false,
-        "max_products": 8,
-        "columns": 4,
+        "columns": 3,
         "mobile_columns": "2",
-        "mobile_card_size": "60cqw",
         "columns_gap": 8,
-        "rows_gap": 24,
-        "icons_style": "arrow",
-        "icons_shape": "none",
-        "section_width": "page-width",
-        "horizontal_alignment": "flex-start",
-        "gap": 28,
-        "background_color": "{{ settings.color_palette.background }}",
+        "rows_gap": 8,
+        "gap": 12,
         "padding-block-start": 48,
-        "padding-block-end": 48
+        "padding-block-end": 48,
+        "post_limit": 3
       }
+    },
+    "re_cta": {
+      "type": "re-cta-band",
+      "blocks": {},
+      "block_order": [],
+      "settings": {}
     }
   },
   "order": [
-    "hero_jVaWmY",
-    "product_list_fa6P9H"
+    "re_hero",
+    "re_trust",
+    "re_bento",
+    "re_featured",
+    "re_about",
+    "re_areas",
+    "re_steps",
+    "re_agents",
+    "re_testimonials",
+    "re_blog",
+    "re_cta"
   ]
 }

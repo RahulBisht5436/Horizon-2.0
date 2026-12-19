@@ -1,0 +1,226 @@
+<script
+  src="{{ 're-scroller.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+
+{%- capture children -%}
+  <re-scroller-component class="re-section__inner re-scroller re-areas">
+    <div class="re-areas__header">
+      {% render 're-section-heading',
+        eyebrow: section.settings.eyebrow,
+        heading: section.settings.heading,
+        image_1: section.settings.heading_image_1,
+        text: section.settings.text
+      %}
+      <div class="re-scroller__controls">
+        <button
+          type="button"
+          class="re-scroller__button"
+          ref="previous"
+          on:click="/previous"
+          aria-label="{{ 'real_estate.scroll_previous' | t }}"
+          hidden
+        >
+          {% render 're-icon', name: 'chevron-left' %}
+        </button>
+        <button
+          type="button"
+          class="re-scroller__button"
+          ref="next"
+          on:click="/next"
+          aria-label="{{ 'real_estate.scroll_next' | t }}"
+          hidden
+        >
+          {% render 're-icon', name: 'chevron-right' %}
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="re-scroller__track re-areas__track"
+      ref="track"
+      data-re-reveal
+    >
+      {%- content_for 'blocks' -%}
+    </div>
+  </re-scroller-component>
+{%- endcapture -%}
+
+{% render 're-section', section: section, children: children, class: 're-areas-section' %}
+
+{% stylesheet %}
+  .re-areas__header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .re-areas__track {
+    --re-scroller-item-width: 62%;
+    --re-scroller-gap: 16px;
+
+    @media screen and (min-width: 750px) {
+      --re-scroller-item-width: calc((100% - var(--re-scroller-gap) * 2) / 3);
+    }
+
+    @media screen and (min-width: 990px) {
+      --re-scroller-gap: 24px;
+      --re-scroller-item-width: calc((100% - var(--re-scroller-gap) * 3) / 4);
+    }
+  }
+
+  .re-area-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .re-area-card__media {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--re-area-bg);
+    border-radius: 999px 999px var(--re-radius-md) var(--re-radius-md);
+  }
+
+  .re-area-card--circle .re-area-card__media {
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+
+  .re-area-card--rounded .re-area-card__media {
+    border-radius: var(--re-radius-lg);
+  }
+
+  .re-area-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s var(--re-ease-out);
+  }
+
+  .re-area-card:has(.re-area-card__link:hover) .re-area-card__image {
+    transform: scale(1.05);
+  }
+
+  .re-area-card__placeholder {
+    opacity: 0.4;
+  }
+
+  .re-area-card__name {
+    margin: 0;
+  }
+
+  .re-area-card__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .re-area-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .re-area-card__link:focus-visible {
+    outline: none;
+  }
+
+  .re-area-card:has(.re-area-card__link:focus-visible) .re-area-card__media {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  .re-area-card__count {
+    margin: 4px 0 0;
+    font-size: 0.875rem;
+    color: var(--color-foreground-muted, currentColor);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Neighbourhoods",
+  "blocks": [
+    {
+      "type": "_re-area-card"
+    }
+  ],
+  "max_blocks": 12,
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Explore areas"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Type [img1] to place a small image inside the heading.",
+      "default": "Find your <em>neighbourhood</em>"
+    },
+    {
+      "type": "image_picker",
+      "id": "heading_image_1",
+      "label": "Image for [img1]"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "alpha": true
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "Neighbourhoods",
+      "category": "Real estate",
+      "blocks": {
+        "area_1": { "type": "_re-area-card", "settings": { "name": "Downtown", "caption": "Walkable city living", "background": "accent-3" } },
+        "area_2": { "type": "_re-area-card", "settings": { "name": "Riverside", "caption": "Parks and waterfront", "background": "accent-2" } },
+        "area_3": { "type": "_re-area-card", "settings": { "name": "Old Town", "caption": "Character homes", "background": "accent-1" } },
+        "area_4": { "type": "_re-area-card", "settings": { "name": "Hillcrest", "caption": "Family friendly", "background": "accent-4" } },
+        "area_5": { "type": "_re-area-card", "settings": { "name": "Harbour", "caption": "Sea views", "background": "accent-3" } }
+      },
+      "block_order": ["area_1", "area_2", "area_3", "area_4", "area_5"]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,34 @@
+{% render 're-stat', block: block %}
+
+{% schema %}
+{
+  "name": "Statistic",
+  "tag": null,
+  "settings": [
+    {
+      "type": "number",
+      "id": "value",
+      "label": "Value",
+      "default": 1200
+    },
+    {
+      "type": "text",
+      "id": "prefix",
+      "label": "Prefix",
+      "info": "e.g. $ or ₹"
+    },
+    {
+      "type": "text",
+      "id": "suffix",
+      "label": "Suffix",
+      "default": "+"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "Homes sold"
+    }
+  ]
+}
+{% endschema %}

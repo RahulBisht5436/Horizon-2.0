@@ -52,7 +52,7 @@
             "text_LWt8Pz": {
               "type": "text",
               "settings": {
-                "text": "<h2>Join our email list</h2>",
+                "text": "<h2>New listings, first</h2>",
                 "width": "100%",
                 "max_width": "normal",
                 "alignment": "left",
@@ -76,7 +76,7 @@
             "text_f9CFLH": {
               "type": "text",
               "settings": {
-                "text": "<p>Get exclusive deals and early access to new products.</p>",
+                "text": "<p>Get fresh properties, price drops and market insights in your inbox.</p>",
                 "width": "100%",
                 "max_width": "normal",
                 "alignment": "left",
@@ -138,7 +138,7 @@
       "settings": {
         "section_width": "page-width",
         "gap": 20,
-        "background_color": "{{ settings.color_palette.background }}",
+        "background_color": "#1d2b3a",
         "padding-block-start": 30,
         "padding-block-end": 30
       }
@@ -185,15 +185,26 @@
         "section_width": "page-width",
         "gap": 24,
         "divider_thickness": 1,
-        "divider_color": "{{ settings.color_palette.color2 }}",
-        "background_color": "{{ settings.color_palette.background }}",
+        "divider_color": "#ffffff26",
+        "background_color": "#1d2b3a",
         "padding-block-start": 20,
         "padding-block-end": 48
+      }
+    },
+    "re_floating_contact": {
+      "type": "re-floating-contact",
+      "settings": {
+        "show_whatsapp": true,
+        "whatsapp_message": "Hi! I'm interested in a property on your website.",
+        "show_call": true,
+        "show_email": false,
+        "position": "right"
       }
     }
   },
   "order": [
     "footer_m9NzUG",
-    "footer_utilities_jLGE8U"
+    "footer_utilities_jLGE8U",
+    "re_floating_contact"
   ]
 }

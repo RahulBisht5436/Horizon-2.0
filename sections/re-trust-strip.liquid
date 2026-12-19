@@ -1,0 +1,107 @@
+{%- capture children -%}
+  <ul
+    class="re-trust"
+    role="list"
+  >
+    {%- content_for 'blocks' -%}
+  </ul>
+{%- endcapture -%}
+
+{% render 're-section', section: section, children: children, class: 're-trust-section' %}
+
+{% stylesheet %}
+  .re-trust {
+    display: flex;
+    gap: 12px 40px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    @media screen and (min-width: 990px) {
+      flex-wrap: wrap;
+      justify-content: space-between;
+      overflow: visible;
+    }
+  }
+
+  .re-trust__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    scroll-snap-align: start;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .re-trust__icon {
+    width: 24px;
+    height: 24px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Trust strip",
+  "blocks": [
+    {
+      "type": "_re-trust-item"
+    }
+  ],
+  "max_blocks": 8,
+  "disabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "alpha": true
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trust strip",
+      "category": "Real estate",
+      "settings": {
+        "background_color": "#1D2B3A"
+      },
+      "blocks": {
+        "verified": { "type": "_re-trust-item", "settings": { "icon": "shield", "text": "Verified listings" } },
+        "fees": { "type": "_re-trust-item", "settings": { "icon": "percent", "text": "Zero hidden fees" } },
+        "legal": { "type": "_re-trust-item", "settings": { "icon": "document", "text": "Free legal checks" } },
+        "loans": { "type": "_re-trust-item", "settings": { "icon": "key", "text": "Home loan assistance" } }
+      },
+      "block_order": ["verified", "fees", "legal", "loans"]
+    }
+  ]
+}
+{% endschema %}

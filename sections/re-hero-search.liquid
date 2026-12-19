@@ -1,0 +1,639 @@
+<script
+  src="{{ 're-hero-search.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+
+{%- liquid
+  assign tab_blocks = section.blocks | where: 'type', '_re-search-tab'
+  assign stat_blocks = section.blocks | where: 'type', '_re-stat'
+
+  assign default_action = routes.all_products_collection_url
+  if tab_blocks.first.settings.collection != blank
+    assign default_action = tab_blocks.first.settings.collection.url
+  endif
+
+  assign property_types = section.settings.property_types | split: ','
+  assign budgets = section.settings.budget_options | split: ','
+  assign form_id = 'ReHeroSearch-' | append: section.id
+-%}
+
+{%- capture children -%}
+  <div class="re-hero re-hero--media-{{ section.settings.media_position }}">
+    <div class="re-hero__content">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="re-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <h1 class="re-heading re-hero__heading">
+          {%- render 're-expressive-text',
+            text: section.settings.heading,
+            image_1: section.settings.heading_image_1,
+            image_2: section.settings.heading_image_2,
+            eager: true
+          -%}
+        </h1>
+      {%- endif -%}
+
+      {%- if section.settings.subheading != blank -%}
+        <p class="re-hero__subheading">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+
+      <re-hero-search-component
+        class="re-search"
+        data-search-url="{{ routes.search_url }}"
+      >
+        <form
+          id="{{ form_id }}"
+          class="re-search__form"
+          action="{{ default_action }}"
+          method="get"
+          role="search"
+          aria-label="{{ 'real_estate.search.form_label' | t }}"
+          ref="form"
+          on:submit="/onSubmit"
+        >
+          {%- if tab_blocks.size > 1 -%}
+            <fieldset class="re-search__tabs">
+              <legend class="visually-hidden">{{ 'real_estate.search.form_label' | t }}</legend>
+              {%- for tab in tab_blocks -%}
+                {%- liquid
+                  assign tab_action = routes.all_products_collection_url
+                  if tab.settings.collection != blank
+                    assign tab_action = tab.settings.collection.url
+                  endif
+                -%}
+                <label
+                  class="re-search__tab"
+                  {{ tab.shopify_attributes }}
+                >
+                  <input
+                    type="radio"
+                    class="re-search__tab-input"
+                    name="re-tab-{{ section.id }}"
+                    value="{{ forloop.index0 }}"
+                    data-action="{{ tab_action }}"
+                    data-listing-type="{{ tab.settings.listing_type | escape }}"
+                    ref="tabs[]"
+                    on:change="/onTabChange"
+                    {% if forloop.first %}
+                      checked
+                    {% endif %}
+                  >
+                  <span>{{ tab.settings.label | escape }}</span>
+                </label>
+              {%- endfor -%}
+            </fieldset>
+          {%- elsif tab_blocks.size == 1 -%}
+            <input
+              type="hidden"
+              ref="tabs[]"
+              data-action="{{ default_action }}"
+              data-listing-type="{{ tab_blocks.first.settings.listing_type | escape }}"
+              checked
+              {{ tab_blocks.first.shopify_attributes }}
+            >
+          {%- endif -%}
+
+          <div class="re-search__fields">
+            {%- if section.settings.show_location -%}
+              <div class="re-search__field re-search__field--location">
+                <label
+                  class="re-search__label"
+                  for="{{ form_id }}-location"
+                >
+                  {{- 'real_estate.search.location' | t -}}
+                </label>
+                <input
+                  id="{{ form_id }}-location"
+                  class="re-search__control"
+                  type="search"
+                  name="q"
+                  maxlength="100"
+                  autocomplete="off"
+                  placeholder="{{ 'real_estate.search.location_placeholder' | t }}"
+                  ref="location"
+                >
+              </div>
+            {%- endif -%}
+
+            {%- if section.settings.property_types != blank -%}
+              <div class="re-search__field">
+                <label
+                  class="re-search__label"
+                  for="{{ form_id }}-type"
+                >
+                  {{- 'real_estate.search.property_type' | t -}}
+                </label>
+                <select
+                  id="{{ form_id }}-type"
+                  class="re-search__control"
+                  name="filter.p.m.property.property_type"
+                >
+                  <option value="">{{ 'real_estate.search.any_type' | t }}</option>
+                  {%- for property_type in property_types -%}
+                    {%- assign type_value = property_type | strip -%}
+                    {%- if type_value != blank -%}
+                      <option value="{{ type_value | escape }}">{{ type_value | escape }}</option>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </select>
+              </div>
+            {%- endif -%}
+
+            {%- if section.settings.budget_options != blank -%}
+              <div class="re-search__field">
+                <label
+                  class="re-search__label"
+                  for="{{ form_id }}-budget"
+                >
+                  {{- 'real_estate.search.budget' | t -}}
+                </label>
+                <select
+                  id="{{ form_id }}-budget"
+                  class="re-search__control"
+                  name="filter.v.price.lte"
+                >
+                  <option value="">{{ 'real_estate.search.any_budget' | t }}</option>
+                  {%- for budget in budgets -%}
+                    {%- assign budget_value = budget | strip | plus: 0 -%}
+                    {%- if budget_value > 0 -%}
+                      <option value="{{ budget_value }}">
+                        {{- budget_value | times: 100 | money_without_trailing_zeros -}}
+                      </option>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </select>
+              </div>
+            {%- endif -%}
+
+            <button
+              type="submit"
+              class="button re-search__submit"
+            >
+              {% render 're-icon', name: 'search' %}
+              <span>{{ 'real_estate.search.submit' | t }}</span>
+            </button>
+          </div>
+        </form>
+      </re-hero-search-component>
+
+      {%- if stat_blocks.size > 0 -%}
+        <div
+          class="re-stats re-hero__stats"
+          data-re-reveal
+        >
+          {%- for stat in stat_blocks -%}
+            {% render 're-stat', block: stat %}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="re-hero__media">
+      {% render 're-cutout-media',
+        image: section.settings.image,
+        shape: section.settings.shape,
+        shape_color: section.settings.shape_color,
+        accent_shape: section.settings.accent_shape,
+        accent_color: section.settings.accent_color,
+        aspect: 'portrait',
+        sizes: '(min-width: 990px) 45vw, (min-width: 750px) 50vw, 100vw',
+        eager: true,
+        reveal: false,
+        sticker_text: section.settings.sticker_1_text,
+        sticker_style: 'burst',
+        sticker_color: section.settings.sticker_1_color,
+        sticker_position: 'top-end'
+      %}
+      {%- if section.settings.sticker_2_text != blank -%}
+        <div class="re-hero__sticker-secondary">
+          {% render 're-sticker',
+            text: section.settings.sticker_2_text,
+            style: 'pill',
+            color: section.settings.sticker_2_color,
+            rotate: -8
+          %}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endcapture -%}
+
+{% render 're-section', section: section, children: children, class: 're-hero-section' %}
+
+{% stylesheet %}
+  .re-hero {
+    display: grid;
+    gap: clamp(32px, 5vw, 64px);
+    align-items: center;
+
+    @media screen and (min-width: 990px) {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    }
+  }
+
+  .re-hero--media-start .re-hero__media {
+    @media screen and (min-width: 990px) {
+      order: -1;
+    }
+  }
+
+  .re-hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  .re-hero__heading {
+    font-size: clamp(2.5rem, 6vw, var(--font-h1--size, 4.5rem));
+    line-height: 1.02;
+  }
+
+  .re-hero__subheading {
+    margin: 0;
+    max-width: 36rem;
+    font-size: 1.125rem;
+    color: var(--color-foreground-muted, currentColor);
+  }
+
+  .re-hero__media {
+    position: relative;
+    width: min(100%, 560px);
+    justify-self: center;
+  }
+
+  .re-hero__sticker-secondary {
+    position: absolute;
+    inset: auto auto 14% -4%;
+    z-index: 1;
+  }
+
+  .re-hero__stats {
+    margin-block-start: 8px;
+  }
+
+  /* Search card */
+  .re-search {
+    display: block;
+    width: 100%;
+    max-width: 760px;
+  }
+
+  .re-search__form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px;
+    border-radius: var(--re-radius-lg);
+    background: #fff;
+    color: var(--re-dark);
+    box-shadow: var(--re-shadow-soft);
+  }
+
+  .re-search__tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+    padding: 4px;
+    border: 0;
+    border-radius: var(--re-radius-pill);
+    background: rgb(var(--re-dark-rgb) / 0.06);
+    align-self: flex-start;
+  }
+
+  .re-search__tab {
+    position: relative;
+    padding: 8px 18px;
+    border-radius: var(--re-radius-pill);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .re-search__tab:has(:checked) {
+    background: var(--re-dark);
+    color: #fff;
+  }
+
+  .re-search__tab:has(:focus-visible) {
+    outline: 2px solid var(--re-dark);
+    outline-offset: 2px;
+  }
+
+  .re-search__tab-input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .re-search__fields {
+    display: grid;
+    gap: 8px;
+
+    @media screen and (min-width: 750px) {
+      grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)) auto;
+      align-items: end;
+    }
+  }
+
+  .re-search__field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 14px;
+    border-radius: var(--re-radius-md);
+    background: rgb(var(--re-dark-rgb) / 0.04);
+    min-width: 0;
+  }
+
+  .re-search__label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+
+  .re-search__control {
+    width: 100%;
+    min-height: 32px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 1rem;
+    text-overflow: ellipsis;
+  }
+
+  .re-search__control:focus {
+    outline: none;
+  }
+
+  .re-search__field:focus-within {
+    box-shadow: 0 0 0 2px var(--re-dark);
+  }
+
+  .re-search__submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 56px;
+    padding-inline: 28px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Hero with property search",
+  "class": "re-section-wrapper",
+  "blocks": [
+    {
+      "type": "_re-search-tab"
+    },
+    {
+      "type": "_re-stat"
+    }
+  ],
+  "max_blocks": 7,
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Trusted local agents"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Rendered as the page h1. Type [img1] or [img2] to place a small image inside the heading. Italic words use the expressive accent font.",
+      "default": "Find your [img1] <em>perfect</em> place to call home"
+    },
+    {
+      "type": "image_picker",
+      "id": "heading_image_1",
+      "label": "Image for [img1]"
+    },
+    {
+      "type": "image_picker",
+      "id": "heading_image_2",
+      "label": "Image for [img2]"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Verified homes, honest prices and agents who actually pick up the phone."
+    },
+    {
+      "type": "header",
+      "content": "Search"
+    },
+    {
+      "type": "paragraph",
+      "content": "Add Search tab blocks for Buy / Rent / Commercial. Filters require the matching Search & Discovery filters (see docs/data-model.md)."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_location",
+      "label": "Show location field",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "property_types",
+      "label": "Property types",
+      "info": "Comma separated. Must match the property.property_type metafield values.",
+      "default": "Villa, Apartment, Townhouse, Plot, Commercial"
+    },
+    {
+      "type": "text",
+      "id": "budget_options",
+      "label": "Budget options",
+      "info": "Comma separated maximum prices in your store currency, without symbols.",
+      "default": "250000, 500000, 1000000, 2000000, 5000000"
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Cut-out image",
+      "info": "Transparent PNG or WebP of a house or building, at least 1200px wide."
+    },
+    {
+      "type": "select",
+      "id": "media_position",
+      "label": "Media position on desktop",
+      "options": [
+        { "value": "end", "label": "Right" },
+        { "value": "start", "label": "Left" }
+      ],
+      "default": "end"
+    },
+    {
+      "type": "select",
+      "id": "shape",
+      "label": "Background shape",
+      "options": [
+        { "value": "arch", "label": "Arch" },
+        { "value": "blob", "label": "Blob" },
+        { "value": "blob-alt", "label": "Blob (alternate)" },
+        { "value": "circle", "label": "Circle" },
+        { "value": "quarter", "label": "Quarter circle" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "arch"
+    },
+    {
+      "type": "select",
+      "id": "shape_color",
+      "label": "Background shape color",
+      "options": [
+        { "value": "accent-1", "label": "Accent 1 (warm)" },
+        { "value": "accent-2", "label": "Accent 2 (calm)" },
+        { "value": "accent-3", "label": "Accent 3 (sky)" },
+        { "value": "accent-4", "label": "Accent 4 (sun)" },
+        { "value": "dark", "label": "Dark" }
+      ],
+      "default": "accent-1"
+    },
+    {
+      "type": "select",
+      "id": "accent_shape",
+      "label": "Accent shape",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "circle", "label": "Circle" },
+        { "value": "burst", "label": "Burst" },
+        { "value": "blob", "label": "Blob" }
+      ],
+      "default": "circle"
+    },
+    {
+      "type": "select",
+      "id": "accent_color",
+      "label": "Accent shape color",
+      "options": [
+        { "value": "accent-1", "label": "Accent 1 (warm)" },
+        { "value": "accent-2", "label": "Accent 2 (calm)" },
+        { "value": "accent-3", "label": "Accent 3 (sky)" },
+        { "value": "accent-4", "label": "Accent 4 (sun)" },
+        { "value": "dark", "label": "Dark" }
+      ],
+      "default": "accent-2",
+      "visible_if": "{{ section.settings.accent_shape != 'none' }}"
+    },
+    {
+      "type": "text",
+      "id": "sticker_1_text",
+      "label": "Sticker 1 text",
+      "default": "New listings daily"
+    },
+    {
+      "type": "select",
+      "id": "sticker_1_color",
+      "label": "Sticker 1 color",
+      "options": [
+        { "value": "accent-1", "label": "Accent 1 (warm)" },
+        { "value": "accent-2", "label": "Accent 2 (calm)" },
+        { "value": "accent-3", "label": "Accent 3 (sky)" },
+        { "value": "accent-4", "label": "Accent 4 (sun)" }
+      ],
+      "default": "accent-4"
+    },
+    {
+      "type": "text",
+      "id": "sticker_2_text",
+      "label": "Sticker 2 text",
+      "default": "4.9 ★ from 800+ reviews"
+    },
+    {
+      "type": "select",
+      "id": "sticker_2_color",
+      "label": "Sticker 2 color",
+      "options": [
+        { "value": "accent-1", "label": "Accent 1 (warm)" },
+        { "value": "accent-2", "label": "Accent 2 (calm)" },
+        { "value": "accent-3", "label": "Accent 3 (sky)" },
+        { "value": "accent-4", "label": "Accent 4 (sun)" }
+      ],
+      "default": "accent-3"
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "alpha": true
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero with property search",
+      "category": "Real estate",
+      "blocks": {
+        "tab_buy": {
+          "type": "_re-search-tab",
+          "settings": { "label": "Buy", "listing_type": "Sale" }
+        },
+        "tab_rent": {
+          "type": "_re-search-tab",
+          "settings": { "label": "Rent", "listing_type": "Rent" }
+        },
+        "stat_homes": {
+          "type": "_re-stat",
+          "settings": { "value": 1200, "suffix": "+", "label": "Homes sold" }
+        },
+        "stat_rating": {
+          "type": "_re-stat",
+          "settings": { "value": 4.9, "suffix": "★", "label": "Average rating" }
+        }
+      },
+      "block_order": ["tab_buy", "tab_rent", "stat_homes", "stat_rating"]
+    }
+  ]
+}
+{% endschema %}

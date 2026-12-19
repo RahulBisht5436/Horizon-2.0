@@ -371,5 +371,57 @@
       "default_title": "Tiêu đề mặc định",
       "sticky_add_to_cart": "Thanh thêm nhanh vào giỏ hàng"
     }
+  },
+  "real_estate": {
+    "beds": {
+      "one": "{{ count }} bed",
+      "other": "{{ count }} beds"
+    },
+    "baths": {
+      "one": "{{ count }} bath",
+      "other": "{{ count }} baths"
+    },
+    "units": {
+      "sqft": "sq ft",
+      "sqm": "m²"
+    },
+    "price": {
+      "on_request": "Price on request",
+      "per_month": "/mo",
+      "per_year": "/yr",
+      "per_area": "{{ price }} per {{ unit }}"
+    },
+    "listing_type": {
+      "sale": "For sale",
+      "rent": "For rent",
+      "lease": "For lease"
+    },
+    "search": {
+      "form_label": "Search properties",
+      "location": "Location",
+      "location_placeholder": "City, neighbourhood or project",
+      "property_type": "Property type",
+      "any_type": "Any type",
+      "budget": "Max budget",
+      "any_budget": "Any budget",
+      "submit": "Search"
+    },
+    "properties_count": {
+      "one": "{{ count }} property",
+      "other": "{{ count }} properties"
+    },
+    "contact": {
+      "group_label": "Contact options",
+      "call": "Call us",
+      "whatsapp": "Chat on WhatsApp",
+      "email": "Email us",
+      "call_person": "Call {{ name }}",
+      "whatsapp_person": "WhatsApp {{ name }}",
+      "email_person": "Email {{ name }}"
+    },
+    "rating": "Rated {{ rating }} out of 5",
+    "scroll_previous": "Scroll to previous items",
+    "scroll_next": "Scroll to next items",
+    "view_all": "View all"
   }
 }

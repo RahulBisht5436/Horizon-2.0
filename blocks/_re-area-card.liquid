@@ -1,0 +1,116 @@
+{%- liquid
+  assign collection = block.settings.collection
+  assign name = block.settings.name
+  if name == blank and collection != blank
+    assign name = collection.title
+  endif
+
+  assign url = block.settings.link
+  if url == blank and collection != blank
+    assign url = collection.url
+  endif
+
+  assign image = block.settings.image
+  if image == blank and collection != blank
+    assign image = collection.image
+  endif
+-%}
+
+<div
+  class="re-area-card re-area-card--{{ block.settings.shape }}"
+  style="--re-area-bg: var(--re-{{ block.settings.background }});"
+  {{ block.shopify_attributes }}
+>
+  <div class="re-area-card__media">
+    {%- if image != blank -%}
+      {{
+        image
+        | image_url: width: 800
+        | image_tag: widths: '300, 450, 600, 800', sizes: '(min-width: 990px) 22vw, 70vw', loading: 'lazy', alt: '', class: 're-area-card__image'
+      }}
+    {%- else -%}
+      {{ 'image' | placeholder_svg_tag: 're-area-card__image re-area-card__placeholder' }}
+    {%- endif -%}
+  </div>
+
+  <div class="re-area-card__body">
+    <h3 class="re-area-card__name h5">
+      {%- if url != blank -%}
+        <a
+          class="re-area-card__link"
+          href="{{ url }}"
+        >
+          {{- name | escape -}}
+        </a>
+      {%- else -%}
+        {{- name | escape -}}
+      {%- endif -%}
+    </h3>
+    {%- if collection != blank -%}
+      <p class="re-area-card__count">{{ 'real_estate.properties_count' | t: count: collection.products_count }}</p>
+    {%- elsif block.settings.caption != blank -%}
+      <p class="re-area-card__count">{{ block.settings.caption | escape }}</p>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Neighbourhood",
+  "tag": null,
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection",
+      "info": "Used for the link, image and property count."
+    },
+    {
+      "type": "text",
+      "id": "name",
+      "label": "Name",
+      "info": "Defaults to the collection title."
+    },
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "Caption",
+      "info": "Shown when no collection is selected."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link",
+      "info": "Defaults to the collection page."
+    },
+    {
+      "type": "select",
+      "id": "shape",
+      "label": "Image shape",
+      "options": [
+        { "value": "arch", "label": "Arch" },
+        { "value": "circle", "label": "Circle" },
+        { "value": "rounded", "label": "Rounded" }
+      ],
+      "default": "arch"
+    },
+    {
+      "type": "select",
+      "id": "background",
+      "label": "Backdrop color",
+      "options": [
+        { "value": "accent-1", "label": "Accent 1 (warm)" },
+        { "value": "accent-2", "label": "Accent 2 (calm)" },
+        { "value": "accent-3", "label": "Accent 3 (sky)" },
+        { "value": "accent-4", "label": "Accent 4 (sun)" }
+      ],
+      "default": "accent-3"
+    }
+  ]
+}
+{% endschema %}
